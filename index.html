@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOPERNIK DROP ENGINE // 5 MARCA</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & DARK EDITORIAL THEME
+       ===================================================================== */
+    :root {
+      --bg: #07080B;
+      --surface: #0F1218;
+      --surface-2: #151923;
+      --surface-3: #1C2230;
+      --border: #232A3B;
+      --border-hi: #343F59;
+      --text: #F4F7FB;
+      --text-muted: #98A3B8;
+      --text-dim: #647089;
+
+      /* Akcenty domenowe */
+      --lime: #B8FF2C;
+      --lime-ink: #080A0D;
+      --lime-bg: rgba(184, 255, 44, 0.12);
+
+      --gold: #FFB020;
+      --gold-ink: #0A0805;
+      --gold-bg: rgba(255, 176, 32, 0.14);
+
+      --fb: #38BDF8;
+      --fb-bg: rgba(56, 189, 248, 0.13);
+
+      --ig: #FB7185;
+      --ig-bg: rgba(251, 113, 133, 0.14);
+
+      --actor: #A78BFA;
+      --actor-bg: rgba(167, 139, 250, 0.14);
+
+      --ok: #34D399;
+      --ok-bg: rgba(52, 211, 153, 0.13);
+
+      --r-xl: 18px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 7px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       LAYOUT & CONTAINER
+       ===================================================================== */
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 12px 96px;
+    }
+
+    @media (min-width: 900px) {
+      .shell {
+        padding: 20px 24px 48px;
+      }
+    }
+
+    /* =====================================================================
+       HEADER + LIVE CLOCK + COUNTDOWN DO 5 MARCA
+       ===================================================================== */
+    .hero-header {
+      background: linear-gradient(145deg, #111520 0%, #0B0D13 100%);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--r-xl);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 900px) {
+      .hero-header {
+        padding: 20px 24px;
+      }
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .hero-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lime);
+      background: var(--lime-bg);
+      border: 1px solid rgba(184, 255, 44, 0.32);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: clamp(20px, 4.5vw, 31px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+
+    .hero-title .accent-gold { color: var(--gold); }
+    .hero-title .accent-lime { color: var(--lime); }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 520px) {
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(175px, 1fr));
+      }
+    }
+
+    .tele-box {
+      background: var(--bg);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--r-lg);
+      padding: 10px 13px;
+    }
+
+    .tele-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .tele-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* =====================================================================
+       PASEK "TERAZ / NAJBLIŻSZE OKNO PL"
+       ===================================================================== */
+    .now-strip {
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-left: 4px solid var(--lime);
+      border-radius: var(--r-xl);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .now-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .now-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--lime);
+      color: var(--lime-ink);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .now-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 820px) {
+      .now-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .now-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .now-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .now-time {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    /* =====================================================================
+       NAWIGACJA (DESKTOP TABS + MOBILE BOTTOM BAR)
+       ===================================================================== */
+    .desktop-nav {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      .desktop-nav {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+    }
+
+    .d-tab {
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .d-tab:hover {
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+
+    .d-tab.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--lime-ink);
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 70;
+      background: rgba(11, 13, 19, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-hi);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 820px) {
+      .mobile-nav {
+        display: none;
+      }
+    }
+
+    .m-tab {
+      min-height: 48px;
+      border-radius: var(--r-md);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .m-tab.active {
+      background: var(--lime-bg);
+      color: var(--lime);
+      border: 1px solid rgba(184, 255, 44, 0.38);
+    }
+
+    /* =====================================================================
+       BADGES & BUTTONS
+       ===================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .b-tt { color: var(--lime); background: var(--lime-bg); border-color: rgba(184, 255, 44, 0.35); }
+    .b-ig { color: var(--ig); background: var(--ig-bg); border-color: rgba(251, 113, 133, 0.35); }
+    .b-fb { color: var(--fb); background: var(--fb-bg); border-color: rgba(56, 189, 248, 0.35); }
+    .b-gold { color: var(--gold); background: var(--gold-bg); border-color: rgba(255, 176, 32, 0.35); }
+    .b-actor { color: var(--actor); background: var(--actor-bg); border-color: rgba(167, 139, 250, 0.35); }
+    .b-ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(52, 211, 153, 0.35); }
+
+    .btn {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: var(--r-sm);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+
+    .btn-lime { background: var(--lime); color: var(--lime-ink); }
+    .btn-lime:hover { filter: brightness(1.06); }
+
+    .btn-gold { background: var(--gold); color: var(--gold-ink); }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: var(--surface-3); }
+
+    /* =====================================================================
+       PANELS & CARDS
+       ===================================================================== */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .box { padding: 20px; }
+    }
+
+    .box-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 700px) {
+      .box-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .h2 { font-size: 18px; font-weight: 900; letter-spacing: -0.015em; }
+    .sub { font-size: 13px; color: var(--text-muted); }
+
+    /* =====================================================================
+       MODUŁ 1: KIEDY (PL) + ZŁOTA GODZINA
+       ===================================================================== */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-btn {
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: var(--r-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .day-btn small {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      opacity: 0.8;
+    }
+
+    .day-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .slots-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .slot-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .golden-calc {
+      background: var(--bg);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .golden-calc { grid-template-columns: 1fr 1fr; align-items: center; }
+    }
+
+    /* =====================================================================
+       MODUŁ 2: 1000 POMYSŁÓW (FILTRY, PAGINACJA, KARTY)
+       ===================================================================== */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .search-line {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .search-line { flex-direction: row; }
+    }
+
+    .input-dark, .select-dark, .textarea-dark {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: var(--r-md);
+      background: var(--bg);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .input-dark:focus, .select-dark:focus, .textarea-dark:focus {
+      outline: none;
+      border-color: var(--lime);
+    }
+
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chip.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--lime-ink);
+    }
+
+    .ideas-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .ideas-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1150px) {
+      .ideas-cards { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .idea-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .idea-box.hi {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 1px var(--lime);
+    }
+
+    .idea-hook-txt {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+
+    .idea-desc-txt {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .idea-cta-box {
+      font-size: 12px;
+      background: var(--bg);
+      border-left: 3px solid var(--gold);
+      padding: 6px 10px;
+      border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    }
+
+    .pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+    }
+
+    /* =====================================================================
+       MODUŁ 3: GENERATOR POSTÓW & LINE-UP
+       ===================================================================== */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field-lbl {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .output-triplet {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .output-triplet { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .out-card {
+      background: var(--bg);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--r-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .out-pre {
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* =====================================================================
+       MODUŁ 4: OŚ DO 5 MARCA
+       ===================================================================== */
+    .phase-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 820px) {
+      .phase-list { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .phase-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 6px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .check-row:hover { background: var(--surface-2); }
+    .check-row.done span { text-decoration: line-through; color: var(--text-dim); }
+
+    /* =====================================================================
+       MODAL SZUFLADY "ZŁÓŻ GOTOWY POST"
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(3, 5, 9, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--r-xl);
+      max-width: 860px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--lime);
+      color: var(--lime-ink);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 110;
+      box-shadow: var(--shadow);
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 820px) { .toast { bottom: 24px; } }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- =================================================================
+         NAGŁÓWEK + ZEGAR CET/CEST + ODLICZANIE DO 5 MARCA 2027
+         ================================================================= -->
+    <header class="hero-header">
+      <div class="hero-top">
+        <div>
+          <div class="kicker">● XXIV Koncert Charytatywny Kopernika • Katowice</div>
+          <h1 class="hero-title">
+            KOPERNIK <span class="accent-lime">DROP ENGINE</span> // <span class="accent-gold">5 MARCA</span>
+          </h1>
+          <p class="hero-sub">
+            1000 konkretnych pomysłów (taniec, aktorstwo, orkiestra, kulisy, FB &amp; zbiórka), dokładne godziny CET/CEST oraz generator gotowych postów.
+          </p>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="tele-box">
+            <div class="tele-label"><span class="pulse-dot"></span>Czas Polski</div>
+            <div class="tele-val" id="clockNow">--:--:--</div>
+            <div class="tele-sub" id="clockDate">CET/CEST</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-label" style="color:var(--gold);">⏳ Finał 5 Marca</div>
+            <div class="tele-val" id="countdownDays" style="color:var(--gold);">-- dni</div>
+            <div class="tele-sub" id="countdownPhase">Kampania w toku</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         PASEK "TERAZ / NAJBLIŻSZE OKNO PL"
+         ================================================================= -->
+    <section class="now-strip" aria-label="Najbliższe okna publikacji w Polsce">
+      <div class="now-head">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="now-pill">Teraz / Najbliższe okno PL</span>
+          <strong id="nowDayTitle" style="font-size:14px;">--</strong>
+          <span id="nowDayHint" style="font-size:12px; color:var(--text-muted);"></span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnGoToday">Pełny plan na dziś →</button>
+      </div>
+      <div class="now-grid" id="nowGrid"></div>
+    </section>
+
+    <!-- =================================================================
+         NAWIGACJA DESKTOP (6 ZAKŁADEK)
+         ================================================================= -->
+    <nav class="desktop-nav" aria-label="Nawigacja główna">
+      <button type="button" class="d-tab active" data-tab="ideas">🎬 1000 Pomysłów</button>
+      <button type="button" class="d-tab" data-tab="when">⏱️ Kiedy (PL)</button>
+      <button type="button" class="d-tab" data-tab="gen">✍️ Generator Postów</button>
+      <button type="button" class="d-tab" data-tab="roadmap">🗓️ Oś do 5 Marca</button>
+      <button type="button" class="d-tab" data-tab="stories">⚡ Stories &amp; Ratunek</button>
+      <button type="button" class="d-tab" data-tab="queue">📌 Kolejka (<span id="queueCountDesktop">0</span>)</button>
+    </nav>
+
+    <!-- =================================================================
+         ZAKŁADKA 1: 1000 POMYSŁÓW (#0001 - #1000)
+         ================================================================= -->
+    <section class="panel active" id="panel-ideas">
+      <div class="filter-bar">
+        <div class="search-line">
+          <input
+            type="search"
+            id="ideaSearchInput"
+            class="input-dark"
+            placeholder="Szukaj wśród 1000 pomysłów (np. #0240, orkiestra, smyczki, taniec, monolog, dyrygent, cegiełka, 19:45)..."
+          />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; flex-shrink:0;">
+            <button type="button" class="btn btn-lime" id="btnRandomIdea">🎲 Losuj 1 z 1000</button>
+            <button type="button" class="btn btn-gold" id="btnRandomDailyPack">📦 Paczka na dziś (TT+IG+FB)</button>
+            <button type="button" class="btn btn-ghost" id="btnResetIdeas">Reset</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-lbl">Kategoria koncertu</div>
+          <div class="pill-strip" id="catChips">
+            <button type="button" class="chip active" data-cat="all">Wszystkie (1000)</button>
+            <button type="button" class="chip" data-cat="Taniec">💃 Taniec</button>
+            <button type="button" class="chip" data-cat="Aktorstwo">🎭 Aktorstwo</button>
+            <button type="button" class="chip" data-cat="Orkiestra i Muzyka">🎻 Orkiestra i Muzyka</button>
+            <button type="button" class="chip" data-cat="Kulisy & Organizacja">🎬 Kulisy &amp; Organizacja</button>
+            <button type="button" class="chip" data-cat="Cel Charytatywny & Społeczność">💛 Cel &amp; Społeczność</button>
+            <button type="button" class="chip" data-cat="Facebook & Rodzice/Absolwenci">📘 FB &amp; Rodzice/Absolwenci</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-lbl">Platforma / Format</div>
+          <div class="pill-strip" id="platChips">
+            <button type="button" class="chip active" data-plat="all">Wszystkie formaty</button>
+            <button type="button" class="chip" data-plat="TikTok">TikTok</button>
+            <button type="button" class="chip" data-plat="IG Reels">IG Reels</button>
+            <button type="button" class="chip" data-plat="IG Karuzela">IG Karuzela</button>
+            <button type="button" class="chip" data-plat="Facebook Post">Facebook Post</button>
+            <button type="button" class="chip" data-plat="IG Stories">IG Stories</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">
+        <span id="ideasStatsLabel">Wyniki: 1000 pomysłów</span>
+        <span>Strona <strong id="pageInfoLabel" style="color:var(--text);">1</strong></span>
+      </div>
+
+      <div class="ideas-cards" id="ideasGrid"></div>
+
+      <div class="pager">
+        <button type="button" class="btn btn-ghost" id="btnPrevPage">← Poprzednia strona</button>
+        <div style="display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px;">
+          <span>Skocz do strony:</span>
+          <input type="number" id="jumpPageInput" min="1" max="40" value="1" class="input-dark" style="width:76px; min-height:36px; text-align:center;" />
+          <button type="button" class="btn btn-lime" id="btnJumpPage">Idź</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnNextPage">Następna strona →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ZAKŁADKA 2: KIEDY (PL) — HARMONOGRAM & ZŁOTA GODZINA
+         ================================================================= -->
+    <section class="panel" id="panel-when">
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">Dokładne godziny publikacji w Polsce (CET/CEST)</h2>
+            <p class="sub">Wybierz dzień tygodnia lub przełącz na widok całego tygodnia. Przy każdym slocie masz instrukcję CO wrzucić i DLACZEGO.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-gold" id="btnViewSingleDay">Widok dnia</button>
+            <button type="button" class="btn btn-ghost" id="btnViewAllWeek">Cały tydzień Pn–Nd</button>
+          </div>
+        </div>
+
+        <div id="singleDayWrapper">
+          <div class="days-grid" id="daysBar"></div>
+          <div id="dayInfoBanner" style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r-md); padding:11px 14px; margin-bottom:14px; font-size:13px; color:var(--text-muted);"></div>
+          <div class="slots-grid" id="daySlotsContainer"></div>
+        </div>
+
+        <div id="allWeekWrapper" style="display:none;">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+            <button type="button" class="btn btn-lime" id="btnCopyFullWeek">📋 Kopiuj cały plan Pn–Nd</button>
+          </div>
+          <div id="fullWeekGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Kalkulator Złotej Godziny -->
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">🔥 Kalkulator Złotej Godziny (-30 minut przed dyżurem)</h2>
+            <p class="sub">Publikuj 30 minut przed momentem, w którym osoba z zespołu promo ma czas odpisywać na komentarze i wiadomości.</p>
+          </div>
+        </div>
+        <div class="golden-calc">
+          <div>
+            <label class="field-lbl" for="dutyTimeInput">O której godzinie dyżurny z promo może siedzieć w komentarzach?</label>
+            <input type="time" id="dutyTimeInput" value="20:15" class="input-dark" style="max-width:190px; font-family:var(--font-mono); font-size:16px; font-weight:800;" />
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:12px;">
+            <div style="font-size:12px; color:var(--text-muted);">Kliknij „Opublikuj” dokładnie o:</div>
+            <div id="goldenPublishOut" style="font-family:var(--font-mono); font-size:26px; font-weight:900; color:var(--lime);">19:45 PL</div>
+            <div id="goldenWindowOut" style="font-size:12px; color:var(--text-muted); margin-top:2px;">Dyżur aktywności: 20:15 – 21:00 (odpowiadaj pytaniami zwrotnymi).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ZAKŁADKA 3: GENERATOR POSTÓW & ZAPOWIEDZI LINE-UPU
+         ================================================================= -->
+    <section class="panel" id="panel-gen">
+      <!-- Ustawienia koncertu -->
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">⚙️ Dane XXIV Koncertu Kopernika (podstawiane automatycznie)</h2>
+            <p class="sub">Wpisz raz — aplikacja wstawia te dane do każdego wygenerowanego posta i szuflady w bazie 1000 pomysłów.</p>
+          </div>
+          <button type="button" class="btn btn-lime" id="btnSaveCfg">Zapisz ustawienia</button>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-lbl" for="inEventName">Nazwa wydarzenia</label>
+            <input type="text" id="inEventName" class="input-dark" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inEventDate">Data i godzina finału</label>
+            <input type="text" id="inEventDate" class="input-dark" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inEventPlace">Miejsce</label>
+            <input type="text" id="inEventPlace" class="input-dark" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inEventGoal">Beneficjent / Cel zbiórki</label>
+            <input type="text" id="inEventGoal" class="input-dark" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inEventTicket">Wejściówki / Cegiełki</label>
+            <input type="text" id="inEventTicket" class="input-dark" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inEventLink">Link / Gdzie szukać zbiórki</label>
+            <input type="text" id="inEventLink" class="input-dark" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Generator Line-upu / Sekcji / Artysty -->
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">🎤 Generator: Przedstaw Grupę / Sekcję / Artystę (Line-up)</h2>
+            <p class="sub">Największe zasięgi robią posty o konkretnych grupach (tancerze, aktorzy, orkiestra), bo każdy udostępnia siebie i znajomych.</p>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-lbl" for="luName">Nazwa grupy / sekcji / wykonawcy</label>
+            <input type="text" id="luName" class="input-dark" placeholder="np. Sekcja dęta orkiestry / Grupa taneczna Modern / Obsada sceny otwarcia" value="Sekcja dęta i smyczkowa orkiestry" />
+          </div>
+          <div>
+            <label class="field-lbl" for="luType">Obszar</label>
+            <select id="luType" class="select-dark">
+              <option value="Orkiestra">🎻 Orkiestra i Muzyka</option>
+              <option value="Taniec">💃 Taniec</option>
+              <option value="Aktorstwo">🎭 Aktorstwo</option>
+              <option value="Solista">🎤 Solista / Zespół wokalny</option>
+              <option value="Ekipa">🎬 Ekipa organizacyjna / Technika</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label class="field-lbl" for="luFact">1 konkretna ciekawostka z próby lub detal występu</label>
+            <input type="text" id="luFact" class="input-dark" placeholder="np. ćwiczą finałowe przejście po lekcjach od grudnia i brzmią jak profesjonalny skład" value="ćwiczą finałowe przejście po lekcjach i wchodzą w utwór z pełną energią" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-lime" id="btnGenLineup">✨ Generuj komplet na 3 platformy</button>
+        </div>
+
+        <div class="output-triplet" id="lineupOutputs"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ZAKŁADKA 4: OŚ DO 5 MARCA (PLAN KAMPANII)
+         ================================================================= -->
+    <section class="panel" id="panel-roadmap">
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">🗓️ Plan kampanii od grudnia do finału 5 marca</h2>
+            <p class="sub">Odhaczaj zrealizowane zadania na każdym etapie — stan zapisuje się automatycznie w przeglądarce.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnResetRoadmap">Resetuj postęp</button>
+        </div>
+        <div class="phase-list" id="roadmapContainer"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ZAKŁADKA 5: STORIES & TRYB AWARYJNY (3 MINUTY I 1 ZDJĘCIE)
+         ================================================================= -->
+    <section class="panel" id="panel-stories">
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">📱 Gotowe sekwencje 3–4 kafelków IG / FB Stories</h2>
+            <p class="sub">Wrzucaj kafelki co 2–3 godziny w ciągu dnia, żeby budować interakcję i kierować ruch do głównych postów.</p>
+          </div>
+        </div>
+        <div class="slots-grid" id="storiesSeqGrid"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">🚨 Tryb Awaryjny: „Mam 3 minuty i 1 zdjęcie z próby”</h2>
+            <p class="sub">Gdy nikt nie zmontował rolki, a zbliża się godzina publikacji — wybierz kadr i skopiuj gotowy wpis na FB/IG.</p>
+          </div>
+        </div>
+        <div class="ideas-cards" id="emergencyGrid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ZAKŁADKA 6: KOLEJKA & NOTATNIK ROBOCZY
+         ================================================================= -->
+    <section class="panel" id="panel-queue">
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2 class="h2">📌 Kolejka zaplanowanych wrzutek</h2>
+            <p class="sub">Dodawaj tu wybrane pomysły z bazy 1000 lub własne notatki z prób, przypisuj dzień i godzinę oraz odhaczaj po publikacji.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-lime" id="btnExportQueue">📋 Kopiuj całą kolejkę</button>
+            <button type="button" class="btn btn-ghost" id="btnClearQueue">Wyczyść kolejkę</button>
+          </div>
+        </div>
+
+        <!-- Formularz szybkiego dodania własnego wpisu -->
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:12px; margin-bottom:14px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+          <input type="text" id="qCustomTitle" class="input-dark" placeholder="Temat / Hook wrzutki..." />
+          <select id="qCustomPlat" class="select-dark">
+            <option value="TikTok">TikTok</option>
+            <option value="IG Reels">IG Reels</option>
+            <option value="IG Karuzela">IG Karuzela</option>
+            <option value="Facebook Post">Facebook Post</option>
+            <option value="IG Stories">IG Stories</option>
+          </select>
+          <input type="text" id="qCustomSlot" class="input-dark" placeholder="Kiedy? np. Cz 19:45" value="Cz 19:45" />
+          <button type="button" class="btn btn-gold" id="btnAddCustomQueue">+ Dodaj do kolejki</button>
+        </div>
+
+        <div id="queueListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DOLNA NAWIGACJA MOBILNA -->
+  <nav class="mobile-nav" aria-label="Nawigacja mobilna">
+    <button type="button" class="m-tab active" data-tab="ideas"><span>🎬</span><span>1000</span></button>
+    <button type="button" class="m-tab" data-tab="when"><span>⏱️</span><span>Kiedy</span></button>
+    <button type="button" class="m-tab" data-tab="gen"><span>✍️</span><span>Generator</span></button>
+    <button type="button" class="m-tab" data-tab="roadmap"><span>🗓️</span><span>5 Marca</span></button>
+    <button type="button" class="m-tab" data-tab="stories"><span>⚡</span><span>Ratunek</span></button>
+    <button type="button" class="m-tab" data-tab="queue"><span>📌</span><span>Kolejka</span></button>
+  </nav>
+
+  <!-- MODAL "ZŁÓŻ GOTOWY POST" -->
+  <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="modalIdeaTitle">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px;">
+        <div>
+          <span class="badge b-gold" id="modalMetaBadge">#0001</span>
+          <h3 id="modalIdeaTitle" style="font-size:18px; font-weight:900; margin-top:6px;">Gotowy pakiet publikacji</h3>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnCloseModal">✕ Zamknij</button>
+      </div>
+
+      <div id="modalCoverBanner" style="background:var(--bg); border:1px solid var(--lime); border-radius:var(--r-md); padding:10px 12px; margin-bottom:12px; font-size:13px;"></div>
+
+      <div class="output-triplet" id="modalVariantsGrid"></div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn btn-gold" id="btnModalAddQueue">+ Dodaj ten pomysł do kolejki</button>
+        <button type="button" class="btn btn-lime" id="btnModalCopyAll">📋 Kopiuj wszystkie 3 warianty</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =================================================================
+         1. DOMYŚLNA KONFIGURACJA KONCERTU + LOCALSTORAGE
+         ================================================================= */
+      const STORE_KEY = "kopernik_drop_engine_5marca_v1";
+
+      const DEFAULT_CFG = {
+        eventName: "XXIV Koncert Charytatywny Kopernika",
+        eventDate: "5 marca 2027, godz. 18:00",
+        eventPlace: "I LO im. Mikołaja Kopernika w Katowicach",
+        eventGoal: "wsparcie charytatywnego celu XXIV Koncertu Kopernika",
+        eventTicket: "cegiełki wstępu dostępne przed koncertem i u organizatorów",
+        eventLink: "szczegóły i link do zbiórki w bio / opisie wydarzenia"
+      };
+
+      const state = {
+        activeTab: "ideas",
+        selectedDay: "thu",
+        weekViewMode: "single",
+        catFilter: "all",
+        platFilter: "all",
+        searchQuery: "",
+        page: 1,
+        perPage: 24,
+        highlightedIds: [],
+        cfg: Object.assign({}, DEFAULT_CFG),
+        roadmapDone: {},
+        queue: []
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          if (saved.activeTab) state.activeTab = saved.activeTab;
+          if (saved.selectedDay) state.selectedDay = saved.selectedDay;
+          if (saved.cfg) state.cfg = Object.assign({}, DEFAULT_CFG, saved.cfg);
+          if (saved.roadmapDone) state.roadmapDone = saved.roadmapDone;
+          if (Array.isArray(saved.queue)) state.queue = saved.queue;
+        }
+      } catch (_) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({
+            activeTab: state.activeTab,
+            selectedDay: state.selectedDay,
+            cfg: state.cfg,
+            roadmapDone: state.roadmapDone,
+            queue: state.queue
+          }));
+        } catch (_) {}
+      }
+
+      /* =================================================================
+         2. TOAST & KOPIOWANIE DO SCHOWKA
+         ================================================================= */
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById("toastEl");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function copyText(text, label) {
+        const str = String(text || "");
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(str).then(
+            () => toast(label || "Skopiowano!"),
+            () => legacyCopy(str, label)
+          );
+        } else {
+          legacyCopy(str, label);
+        }
+      }
+
+      function legacyCopy(text, label) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          toast(label || "Skopiowano!");
+        } catch (_) {
+          toast("Nie udało się skopiować");
+        }
+      }
+
+      /* =================================================================
+         3. HARMONOGRAM GODZINOWY (PN-ND, CET/CEST, TIKTOK + IG + FB)
+         ================================================================= */
+      const DAYS = [
+        { key: "mon", short: "Pn", name: "Poniedziałek", tag: "Rozruch", note: "Poranek na szybki bodziec muzyczny/informacyjny, popołudnie po szkole na próby, wieczór na zapisy." },
+        { key: "tue", short: "Wt", name: "Wtorek", tag: "Szczyt", note: "Bardzo stabilny ruch w Polsce: świetnie działają próby orkiestry, sceny aktorskie i karuzele informacyjne." },
+        { key: "wed", short: "Śr", name: "Środa", tag: "Szczyt", note: "Środek tygodnia: mocna retencja na TikToku i IG Reels oraz wysokie udostępnienia na Facebooku." },
+        { key: "thu", short: "Cz", name: "Czwartek", tag: "Szczyt", note: "Najlepszy dzień przed weekendem na wezwania do działania: cegiełki, zbiórka i zapowiedzi line-upu." },
+        { key: "fri", short: "Pt", name: "Piątek", tag: "Piątek", note: "Po 15:30 spada ochota na długie czytanie — wrzucaj energię muzyki, tańca i lekkie kulisy prób." },
+        { key: "sat", short: "Sob", name: "Sobota", tag: "Bierny scroll", note: "Spokojne tempo w sobotę: estetyczne kadry, luźne wpadki z prób i kulisy bez presji." },
+        { key: "sun", short: "Nd", name: "Niedziela", tag: "Wieczorny peak", note: "Od 16:45 do 21:15 silny ruch przed nowym tygodniem: przewodniki, cel charytatywny i zapowiedzi." }
+      ];
+
+      const SCHEDULE = {
+        mon: [
+          { time: "07:45", plat: "TikTok", cat: "Orkiestra i Muzyka", why: "Poranny dojazd do szkoły i pracy — czysty dźwięk instrumentów zatrzymuje scroll.", what: "12-sekundowe strojenie lub mocny start próby orkiestry z napisem „Tak zaczynamy tydzień do 5 marca”." },
+          { time: "08:30", plat: "Facebook Post", cat: "Facebook & Rodzice/Absolwenci", why: "Poranna kawa rodziców i absolwentów na FB — czytają spokojne wpisy organizacyjne.", what: "Post otwierający tydzień: nad czym pracują uczniowie i jak można wesprzeć cel koncertu." },
+          { time: "12:20", plat: "IG Reels", cat: "Taniec", why: "Przerwa obiadowa / długa przerwa w szkole — szybkie wideo z ruchem przyciąga wzrok.", what: "Dynamiczny fragment choreografii z sali tanecznej z wyraźnym hookiem w 1. sekundzie." },
+          { time: "15:45", plat: "TikTok", cat: "Aktorstwo", why: "Fala powrotów po lekcjach — dobrze niesie się humor i ekspresja aktorska.", what: "Krótka etiuda lub kontrast „poważna scena vs. nagły wybuch śmiechu na próbie”." },
+          { time: "18:30", plat: "IG Karuzela", cat: "Cel Charytatywny & Społeczność", why: "Wieczorny czas na zapisywanie postów do przeczytania na spokojnie.", what: "Karuzela 6 slajdów: po co gramy 5 marca, kto występuje i jak zdobyć cegiełkę." },
+          { time: "20:45", plat: "TikTok", cat: "Kulisy & Organizacja", why: "Wieczorny relaks — najlepiej działają autentyczne kulisy po próbach.", what: "Szybki montaż z końcówki dnia prób: rekwizyty, kable, notatki i odliczanie do 5 marca." }
+        ],
+        tue: [
+          { time: "07:50", plat: "IG Reels", cat: "Orkiestra i Muzyka", why: "Poranne rozbudzenie odbiorców na Instagramie żywym brzmieniem.", what: "Zbliżenie na smyczki, dęte lub perkusję wchodzące w główny motyw utworu." },
+          { time: "12:25", plat: "TikTok", cat: "Aktorstwo", why: "Krótka przerwa w ciągu dnia — widzowie szukają wyrazistych 15-sekundowych scenek.", what: "Jedno mocne zdanie z próby aktorskiej zagrane na 3 różne sposoby." },
+          { time: "17:15", plat: "Facebook Post", cat: "Facebook & Rodzice/Absolwenci", why: "Popołudniowy powrót dorosłych odbiorców na Facebooka.", what: "Zdjęcie lub klip z próby z przedstawieniem konkretnej sekcji/klasy biorącej udział w koncercie." },
+          { time: "18:00", plat: "TikTok", cat: "Taniec", why: "Popołudniowy szczyt aktywności uczniów i studentów na TikToku.", what: "Przejście w układzie tanecznym: najpierw trudny moment na próbie, potem czyste wykonanie." },
+          { time: "19:45", plat: "IG Karuzela", cat: "Cel Charytatywny & Społeczność", why: "Główny szczyt wieczorny IG w Polsce — najwyższy współczynnik zapisów i wysłań w DM.", what: "Przewodnik po celu XXIV Koncertu Kopernika i sposobach wsparcia zbiórki." },
+          { time: "21:05", plat: "TikTok", cat: "Orkiestra i Muzyka", why: "Późny wieczór sprzyja materiałom z klimatem i pełnym dźwiękiem w słuchawkach.", what: "Fragment utworu z wieczornej próby orkiestry bez zbędnego gadania." }
+        ],
+        wed: [
+          { time: "08:00", plat: "TikTok", cat: "Aktorstwo", why: "Poranny hook słowny działa jak cytat dnia.", what: "Krótkie ujęcie z próby aktorskiej otwierające się jednym trafnym zdaniem." },
+          { time: "12:30", plat: "IG Karuzela", cat: "Orkiestra i Muzyka", why: "Środek tygodnia w południe — idealny na edukacyjno-kulisowe karuzele.", what: "5 slajdów o tym, jak powstaje brzmienie orkiestry Kopernika od pierwszych nut." },
+          { time: "16:10", plat: "TikTok", cat: "Kulisy & Organizacja", why: "Popołudnie po próbach — autentyczny chaos organizacyjny buduje sympatię.", what: "Lista rzeczy do dopięcia przed 5 marca pokazana w 15 sekundach zza kulis." },
+          { time: "18:15", plat: "Facebook Post", cat: "Facebook & Rodzice/Absolwenci", why: "Wieczorny szczyt udostępnień wśród znajomych i rodzin w Katowicach.", what: "Zaproszenie na 5 marca z prośbą o udostępnienie wydarzenia w swojej sieci." },
+          { time: "19:45", plat: "TikTok", cat: "Taniec", why: "Główny wieczorny szczyt TikToka — dynamiczny taniec daje wysoką powtarzalność (loop).", what: "Synchronizacja całej grupy tanecznej w najmocniejszym punkcie utworu." },
+          { time: "20:50", plat: "IG Reels", cat: "Aktorstwo", why: "Wieczorem widzowie chętniej oglądają 20–30 s storytellingu scenicznego.", what: "Jak rodzi się scena na koncert: od czytania tekstu przy stole do gry na scenie." }
+        ],
+        thu: [
+          { time: "07:45", plat: "Facebook Post", cat: "Orkiestra i Muzyka", why: "Poranny post muzyczny na FB buduje ciepły odbiór od rana.", what: "Krótki film z próby muzycznej i przypomnienie daty finału: 5 marca." },
+          { time: "12:20", plat: "TikTok", cat: "Cel Charytatywny & Społeczność", why: "Szybki konkret w południe — 3 powody, dla których warto być na sali.", what: "15-sekundowe zestawienie: muzyka na żywo, taniec, aktorstwo i realna pomoc." },
+          { time: "15:45", plat: "IG Reels", cat: "Taniec", why: "Popołudniowy skok aktywności na Instagramie.", what: "Zwolnione tempo vs. pełne tempo w trudnym elemencie choreografii." },
+          { time: "17:45", plat: "TikTok", cat: "Orkiestra i Muzyka", why: "Popołudniowa fala na TikToku przed wieczorem.", what: "Kontrast: ciche strojenie sali kontra nagłe pełne uderzenie całej orkiestry." },
+          { time: "19:45", plat: "IG Karuzela", cat: "Cel Charytatywny & Społeczność", why: "Czwartkowy wieczór to topowy moment tygodnia na karuzele do zapisania.", what: "Checklista widza Koncertu Kopernika: termin, miejsce, cegiełki i wsparcie." },
+          { time: "21:10", plat: "TikTok", cat: "Aktorstwo", why: "Późnowieczorny luźniejszy klimat — świetnie wchodzą wpadki i kulisy z prób.", what: "Zabawny moment z rekwizytem lub pomyłką tekstową na próbie aktorskiej." }
+        ],
+        fri: [
+          { time: "08:15", plat: "IG Stories", cat: "Kulisy & Organizacja", why: "Piątkowy poranek — lekka rozgrzewka społeczności ankietą.", what: "3 kafelki Stories: odliczanie do 5 marca + ankieta „Którą sekcję chcesz zobaczyć najbardziej?”." },
+          { time: "12:30", plat: "Facebook Post", cat: "Facebook & Rodzice/Absolwenci", why: "Przed weekendowym odpływem uwagi na FB warto podsumować tydzień w południe.", what: "Piątkowy raport z przygotowań do koncertu i informacja o wsparciu zbiórki." },
+          { time: "15:30", plat: "TikTok", cat: "Taniec", why: "Wejście w weekend — lekki, energetyczny format bez ciężkiego tekstu.", what: "Piątkowa energia na sali tanecznej — ostatnie powtórzenie układu w tygodniu." },
+          { time: "17:15", plat: "IG Reels", cat: "Orkiestra i Muzyka", why: "Piątkowe popołudnie sprzyja muzyce, którą ludzie chętnie wysyłają znajomym.", what: "Najbardziej chwytliwy fragment muzyczny z próby tego tygodnia." }
+        ],
+        sat: [
+          { time: "10:30", plat: "IG Karuzela", cat: "Kulisy & Organizacja", why: "Sobotni bierny scroll do późnej kawy — działa estetyka i spokojne kadry.", what: "Galeria detali z prób: instrumenty, buty taneczne, scenariusz, światła na sali." },
+          { time: "12:15", plat: "TikTok", cat: "Aktorstwo", why: "Sobota w południe to luźny scroll bez pośpiechu.", what: "Naturalny backstage z próby aktorskiej — bez sztywnej reżyserii." },
+          { time: "14:00", plat: "Facebook Post", cat: "Facebook & Rodzice/Absolwenci", why: "Sobotnie popołudnie na FB — dobry czas na przedstawienie grupy/zespołu.", what: "Sylwetka wybranej grupy artystycznej (taniec / orkiestra / aktorstwo) i ciekawostka z próby." },
+          { time: "19:30", plat: "IG Reels", cat: "Cel Charytatywny & Społeczność", why: "Sobotni wieczór dla osób przeglądających rolki w domu.", what: "Krótki materiał z przesłaniem: dlaczego uczniowie Kopernika poświęcają swój czas po lekcjach." }
+        ],
+        sun: [
+          { time: "11:00", plat: "Facebook Post", cat: "Cel Charytatywny & Społeczność", why: "Niedzielny poranek sprzyja empatycznym, spokojnym wpisom na Facebooku.", what: "Opowieść o celu charytatywnym XXIV Koncertu Kopernika i możliwości pomocy." },
+          { time: "16:45", plat: "TikTok", cat: "Orkiestra i Muzyka", why: "Początek niedzielnej fali powrotów i wieczornego ruchu.", what: "Mocne wejście muzyczne zapowiadające nowy tydzień odliczania do 5 marca." },
+          { time: "18:30", plat: "IG Karuzela", cat: "Kulisy & Organizacja", why: "Niedzielny szczyt na IG — użytkownicy zapisują treści „na nadchodzący tydzień”.", what: "Kompletna ściąga o koncercie 5 marca do zapisania i wysłania znajomym." },
+          { time: "20:00", plat: "TikTok", cat: "Taniec", why: "Niedzielny wieczorny peak na polskim TikToku.", what: "Krótki, mocny fragment choreografii z odliczaniem dni do finału." },
+          { time: "21:00", plat: "IG Reels", cat: "Aktorstwo", why: "Wieczorne wyciszenie i budowanie napięcia przed poniedziałkiem.", what: "Klimatyczny kadr aktorski ze sceny z czytelnymi napisami." }
+        ]
+      };
+
+      /* =================================================================
+         4. GENERATOR 1000 UNIKALNYCH, AUTENTYCZNYCH POMYSŁÓW (#0001–#1000)
+            Deterministyczna matryca dla XXIV Koncertu Kopernika (5 marca)
+         ================================================================= */
+      const IDEA_BLUEPRINTS = [
+        // --- TANIEC (220 pomysłów) ---
+        {
+          cat: "Taniec",
+          count: 220,
+          plats: ["TikTok", "IG Reels", "IG Karuzela", "Facebook Post", "IG Stories"],
+          slots: ["Pn 12:20", "Wt 18:00", "Śr 19:45", "Cz 15:45", "Pt 15:30", "Nd 20:00"],
+          subjects: [
+            "finałowe przejście całej grupy tanecznej",
+            "układ w stylu modern z wykorzystaniem światła scenicznego",
+            "synchronizację rąk i linii w pierwszym rzędzie",
+            "dynamiczny układ hip-hop / street w otwarciu drugiego aktu",
+            "duet taneczny opowiadający historię bez słów",
+            "zmianę formacji z koła w dwie równoległe linie",
+            "rozgrzewkę stawów i rozciąganie na 10 minut przed próbą",
+            "pracę stóp w szybkim tempie muzyki na żywo",
+            "moment zamrożenia ruchu (freeze) w kulminacji utworu",
+            "wejście tancerzy z bocznych kulis prosto w rytm",
+            "próbę w zwykłych dresach kontra pełną energię sceniczną"
+          ],
+          angles: [
+            "pokazujesz 3 nieudane podejścia ze śmiechem, a potem jedno perfekcyjne trafienie w bit",
+            "dzielisz ekran na pierwszy tydzień prób i obecny poziom zgrania przed 5 marca",
+            "nagrywasz ujęcie z poziomu podłogi (niski kąt), żeby podkreślić dynamikę skoków",
+            "zatrzymujesz obraz na 1 sekundę w najtrudniejszym momencie i wskazujesz detal strzałką",
+            "porównujesz tempo 70% podczas nauki z tempem 100% do muzyki",
+            "pokazujesz reakcję reszty sali prób, gdy układ wreszcie wychodzi bez błędu",
+            "robisz szybkie cięcia co 2 sekundy z różnych kątów sali gimnastycznej",
+            "nagrywasz zbliżenie na buty taneczne i odliczanie prowadzącego na głos",
+            "pokazujesz przejście z luźnej rozmowy na przerwie w pełne skupienie na znak „5-6-7-8”",
+            "zestawiasz ciszę przed wejściem z nagłym wybuchem ruchu całej grupy"
+          ],
+          hooks: [
+            "Ten jeden moment w układzie na 5 marca rozkłada nas na łopatki za każdym razem:",
+            "Zostań do 8. sekundy — zobacz, jak {SUBJ} wchodzi idealnie w bit:",
+            "Tak wygląda {SUBJ} na próbie po lekcjach w Koperniku:",
+            "Nikt nie widzi godzin potu za tymi 12 sekundami sceny. Zobacz {SUBJ}:",
+            "Kto pomylił kierunek? Przyjrzyj się dokładnie, gdy robimy {SUBJ}:",
+            "Od pierwszego chaosu na sali do tego momentu — tak rośnie {SUBJ}:",
+            "5-6-7-8 i nagle na sali zmienia się cała energia. Sprawdź {SUBJ}:",
+            "Myślisz, że to łatwe? Spróbuj utrzymać takie tempo robiąc {SUBJ}:",
+            "3 detale w choreografii na 5 marca, które widać dopiero z bliska ({SUBJ}):",
+            "Kiedy prowadzący mówi „jeszcze raz od środka”, a wchodzi {SUBJ}:"
+          ],
+          ctas: [
+            "Oznacz w komentarzu osobę z ekipy, której to nigdy nie wychodzi za pierwszym razem.",
+            "Zapisz ten materiał, jeśli widzimy się 5 marca w Koperniku!",
+            "Wyślij ten film osobie, z którą przychodzisz na koncert.",
+            "Napisz w komentarzu: wolicie układy szybkie czy bardziej liryczne?",
+            "Udostępnij dalej, żeby pokazać, jak pracują tancerze Kopernika przed 5 marca."
+          ]
+        },
+
+        // --- AKTORSTWO (200 pomysłów) ---
+        {
+          cat: "Aktorstwo",
+          count: 200,
+          plats: ["TikTok", "IG Reels", "IG Karuzela", "Facebook Post", "IG Stories"],
+          slots: ["Pn 15:45", "Wt 12:25", "Śr 08:00", "Śr 20:50", "Cz 21:10", "Sob 12:15", "Nd 21:00"],
+          subjects: [
+            "monolog otwierający cały koncert",
+            "komediowy dialog konferansjerów między występami",
+            "dramatyczną scenę konfrontacji dwojga bohaterów",
+            "pracę nad dykcją i łamańcami językowymi przed wejściem na scenę",
+            "scenę zbiorową z wykorzystaniem prostych rekwizytów",
+            "przejście z kartki ze scenariuszem do grania z pamięci",
+            "budowanie napięcia samą pauzą i kontaktem wzrokowym",
+            "zmianę tonu głosu w ułamku sekundy podczas próby",
+            "scenę finałową spinającą muzykę, taniec i słowo",
+            "improwizację ratującą sytuację, gdy ktoś zapomni kwestii"
+          ],
+          angles: [
+            "nagrywasz tę samą kwestię zagraną na 3 różne sposoby: spokojnie, ostro i z ironią",
+            "pokazujesz moment, w którym aktorzy nie wytrzymują powagi i wybuchają śmiechem w środku sceny",
+            "robisz zbliżenie na twarz i spojrzenie aktora tuż przed wypowiedzeniem kluczowego zdania",
+            "zestawiasz czytanie scenariusza przy stoliku z pełnym ruchem scenicznym na próbie",
+            "pokazujesz zakreślony kolorami scenariusz i notatki na marginesach",
+            "nagrywasz kulisy podpowiadania tekstu zza kulis przez suflera/reżysera",
+            "pokazujesz jak rekwizyt zmienia sens całej sceny w 10 sekund",
+            "robisz 4-slajdową karuzelę o tym, jak powstaje postać sceniczna w Koperniku",
+            "uchwycasz ciszę na sali prób po mocnym monologu",
+            "pokazujesz rozgrzewkę aparatu mowy całej obsady przed próbą generalną"
+          ],
+          hooks: [
+            "5 sekund i zmiana z żartu w pełne skupienie — zobacz {SUBJ}:",
+            "Jedno zdanie z próby aktorskiej na 5 marca, po którym na sali zapada cisza ({SUBJ}):",
+            "Ten sam tekst zagrany na 3 różne sposoby podczas próby ({SUBJ}):",
+            "Kiedy w środku najbardziej poważnej sceny wchodzi nieplanowany śmiech ({SUBJ}):",
+            "Tak wygląda {SUBJ}, gdy odkładamy scenariusz i gramy na pełnych emocjach:",
+            "Nie tylko muzyka i taniec — zobacz, co szykuje obsada aktorska ({SUBJ}):",
+            "Kontakt wzrokowy na scenie robi więcej niż długi opis. Sprawdź {SUBJ}:",
+            "Zajrzyj za kulisy prób teatralnych do Koncertu Kopernika ({SUBJ}):",
+            "Gdy reżyser mówi „powtórzmy to ciszej, ale mocniej” — efekt w {SUBJ}:",
+            "Co dzieje się na próbie aktorskiej po lekcjach, gdy wszyscy dają 100% ({SUBJ}):"
+          ],
+          ctas: [
+            "Które ujęcie wypada najmocniej — 1, 2 czy 3? Napisz w komentarzu!",
+            "Oznacz znajomego, który psuje najbardziej poważne sceny swoim śmiechem.",
+            "Zapisz post i zobacz tę scenę na żywo 5 marca w Koperniku.",
+            "Wyślij komuś, kto uwielbia teatr i dobrą grę aktorską.",
+            "Napisz w komentarzu, czy czekasz bardziej na sceny komediowe czy dramatyczne."
+          ]
+        },
+
+        // --- ORKIESTRA I MUZYKA (220 pomysłów) ---
+        {
+          cat: "Orkiestra i Muzyka",
+          count: 220,
+          plats: ["TikTok", "IG Reels", "IG Karuzela", "Facebook Post", "IG Stories"],
+          slots: ["Pn 07:45", "Wt 07:50", "Wt 21:05", "Śr 12:30", "Cz 07:45", "Cz 17:45", "Pt 17:15", "Nd 16:45"],
+          subjects: [
+            "sekcję smyczkową wchodzącą w główny temat utworu",
+            "sekcję dętą robiącą potężny akcent w refrenie",
+            "perkusję i sekcję rytmiczną trzymającą puls całej orkiestry",
+            "wspólne strojenie instrumentów przed startem próby",
+            "solówkę instrumentalną z towarzyszeniem całego składu",
+            "przejście z cichego wstępu w pełne brzmienie orkiestry i wokalu",
+            "pracę dyrygenta i znak na wspólne zatrzymanie dźwięku",
+            "aranżację znanego utworu rozpisaną specjalnie na Koncert Kopernika",
+            "próbę sekcyjną po lekcjach w sali muzycznej",
+            "połączenie wokalu solowego z żywym akompaniamentem orkiestry"
+          ],
+          angles: [
+            "zaczynasz od zupełnej ciszy i jednego dźwięku, po czym wchodzi cała orkiestra",
+            "prowadzisz kamerę jednym ujęciem od smyczków przez dęte aż po perkusję",
+            "nagrywasz zbliżenie na nuty na pulpicie z odręcznymi poprawkami ołówkiem",
+            "pokazujesz spojrzenie dyrygenta na 2 sekundy przed kulminacją utworu",
+            "nagrywasz czysty dźwięk z sali prób z napisem „Włącz dźwięk na maksimum”",
+            "zestawiasz luźną rozmowę na przerwie z natychmiastowym wejściem w utwór",
+            "pokazujesz jak brzmi ten sam fragment bez sekcji rytmicznej i z nią",
+            "robisz 5-slajdową karuzelę przedstawiającą kolejne sekcje orkiestry Kopernika",
+            "uchwycasz reakcję muzyków, gdy trudne przejście wychodzi równo w tempie",
+            "nagrywasz poranną lub wieczorną próbę przy ciepłym świetle sali"
+          ],
+          hooks: [
+            "Włącz dźwięk na pełny regulator i posłuchaj, jak brzmi {SUBJ}:",
+            "Od ciszy do gęsiej skórki w 6 sekund — zobacz {SUBJ} na próbie:",
+            "Tak brzmi orkiestra Kopernika na próbie przed 5 marca ({SUBJ}):",
+            "Ten dźwięk budzi lepiej niż poranna kawa. Posłuchaj ({SUBJ}):",
+            "Kiedy kilkadziesiąt osób łapie jeden puls bez patrzenia na zegarek ({SUBJ}):",
+            "Nie uwierzysz, że to próba szkolna po lekcjach — sprawdź {SUBJ}:",
+            "3 sekundy czystego brzmienia na żywo, zanim powiemy cokolwiek więcej ({SUBJ}):",
+            "Jak z nut na pulpicie powstaje magia na scenie 5 marca? Zobacz {SUBJ}:",
+            "Ten jeden akcent, na który czeka cała sala prób ({SUBJ}):",
+            "Załóż słuchawki — oto przedsmak tego, co usłyszysz 5 marca ({SUBJ}):"
+          ],
+          ctas: [
+            "Przeszedł Cię dreszcz? Napisz w komentarzu, na który utwór czekasz najbardziej!",
+            "Wyślij ten film osobie, która kocha muzykę na żywo.",
+            "Zapisz rolkę, żeby przypomnieć sobie ten klimat przed 5 marca.",
+            "Napisz w komentarzu, który instrument robi tu największą robotę!",
+            "Udostępnij dalej — niech Katowice usłyszą orkiestrę Kopernika!"
+          ]
+        },
+
+        // --- KULISY & ORGANIZACJA (140 pomysłów) ---
+        {
+          cat: "Kulisy & Organizacja",
+          count: 140,
+          plats: ["TikTok", "IG Reels", "IG Karuzela", "IG Stories", "Facebook Post"],
+          slots: ["Pn 20:45", "Śr 16:10", "Pt 08:15", "Sob 10:30", "Nd 18:30"],
+          subjects: [
+            "ekipę techniczną rozkładającą kable, mikrofony i odsłuchy",
+            "zespół promocji nagrywający materiały między lekcjami",
+            "reżyserów i koordynatorów spinających harmonogram całego wieczoru",
+            "przygotowanie scenografii, świateł i ustawienia sali",
+            "listę zadań i tablicę z planem prób przed 5 marca",
+            "przerwy między próbami — herbata, rozmowy i wspólne planowanie",
+            "pierwsze przymiarki kostiumów i detali scenicznych",
+            "testy oświetlenia i nagłośnienia przed próbą generalną",
+            "pracę wolontariuszy przygotowujących cegiełki i strefę widza",
+            "ostatnie odliczanie na zapleczu tuż przed otwarciem drzwi"
+          ],
+          angles: [
+            "robisz timelapse z rozstawiania sprzętu lub układania sali prób",
+            "pokazujesz „oczekiwania vs. rzeczywistość” pracy zespołu organizacyjnego",
+            "przedstawiasz w 15 sekund 4 osoby, bez których koncert by się nie odbył",
+            "nagrywasz estetyczne detale: pulpity, taśmy na podłodze, scenariusz, reflektory",
+            "pokazujesz realną checklistę rzeczy do zrobienia przed 5 marca",
+            "robisz krótki wywiad „1 pytanie w 5 sekund” z osobami z ekipy",
+            "pokazujesz jak szkoła po godzinach zamienia się w centrum produkcji koncertu",
+            "zestawiasz pustą salę rano z pełnym ruchem na próbach po południu",
+            "dokumentujesz jeden dzień z życia sztabu XXIV Koncertu Kopernika",
+            "tworzysz praktyczną karuzelę-ściągę dla wszystkich wybierających się 5 marca"
+          ],
+          hooks: [
+            "Kto właściwie spina cały Koncert Kopernika od zaplecza? Zobacz {SUBJ}:",
+            "Tak wygląda szkoła po lekcjach, gdy trwa {SUBJ}:",
+            "Tego nie zobaczysz z widowni 5 marca — kulisy ({SUBJ}):",
+            "15 sekund zza kulis XXIV Koncertu Kopernika: {SUBJ}",
+            "Lista zadań przed 5 marca nie kończy się nigdy — zobacz {SUBJ}:",
+            "Bez tych ludzi nie byłoby ani jednego dźwięku na scenie ({SUBJ}):",
+            "Od pustej sali do gotowej sceny — dokumentujemy {SUBJ}:",
+            "Zapisz tę ściągę przed 5 marca — wszystko o organizacji ({SUBJ}):",
+            "Co się dzieje na zapleczu, gdy wszyscy myślą, że już po próbie? ({SUBJ}):",
+            "Małe detale za kulisami, które tworzą wielki wieczór 5 marca ({SUBJ}):"
+          ],
+          ctas: [
+            "Oznacz osobę z Kopernika, która siedzi po godzinach i ogarnia organizację!",
+            "Zapisz ten post, żeby mieć wszystkie informacje organizacyjne pod ręką.",
+            "Wyślij znajomym, z którymi widzisz się 5 marca.",
+            "Zostaw serce dla całej ekipy działającej po lekcjach!",
+            "Napisz w komentarzu, czy chcesz więcej materiałów zza kulis."
+          ]
+        },
+
+        // --- CEL CHARYTATYWNY & SPOŁECZNOŚĆ (120 pomysłów) ---
+        {
+          cat: "Cel Charytatywny & Społeczność",
+          count: 120,
+          plats: ["IG Karuzela", "TikTok", "IG Reels", "Facebook Post", "IG Stories"],
+          slots: ["Pn 18:30", "Wt 19:45", "Cz 12:20", "Cz 19:45", "Sob 19:30", "Nd 11:00"],
+          subjects: [
+            "konkretny cel charytatywny XXIV Koncertu Kopernika",
+            "sposoby wsparcia zbiórki nawet jeśli nie możesz być na sali 5 marca",
+            "ideę cegiełek wstępu i tego, jak zamieniają się w realną pomoc",
+            "dlaczego uczniowie, nauczyciele i absolwenci łączą siły już 24. raz",
+            "siłę jednego udostępnienia w lokalnej społeczności Katowic",
+            "3 powody, dla których obecność na sali 5 marca ma realne znaczenie",
+            "odliczanie do 5 marca połączone z przypomnieniem celu zbiórki",
+            "podziękowania dla wszystkich, którzy już dorzucili swoją cegiełkę",
+            "połączenie pasji artystycznej (muzyka, taniec, teatr) z pomaganiem",
+            "zaproszenie całych rodzin i znajomych na wspólny wieczór dobra"
+          ],
+          angles: [
+            "tłumaczysz w 3 prostych krokach jak dołożyć cegiełkę i wziąć udział",
+            "łączysz kadry z tańca, aktorstwa i orkiestry z jednym wspólnym przesłaniem",
+            "pokazujesz kartkę z napisanym celem i przekazujesz ją z rąk do rąk między sekcjami",
+            "tworzysz przejrzystą karuzelę „Wszystko o zbiórce i koncercie 5 marca w 45 sekund”",
+            "nagrywasz szczere, 15-sekundowe wypowiedzi uczniów: „Gramy 5 marca, bo...”",
+            "pokazujesz jak niewiele trzeba, żeby pomóc — jedno udostępnienie albo cegiełka",
+            "budujesz ciepły, godny komunikat bez sztucznego patosu, z konkretnym CTA",
+            "podsumowujesz zaangażowanie społeczności i zapraszasz kolejne osoby",
+            "tworzysz grafikę/rolkę do przesłania w wiadomości prywatnej znajomym",
+            "pokazujesz ciągłość 24 edycji Koncertu Charytatywnego Kopernika"
+          ],
+          hooks: [
+            "Po co gramy 5 marca? Oto cel XXIV Koncertu Charytatywnego Kopernika:",
+            "Nie możesz być na sali 5 marca, ale chcesz pomóc? Zobacz 3 proste sposoby:",
+            "Taniec, aktorstwo i orkiestra w jednym celu — po co spotykamy się 5 marca?",
+            "Jedno udostępnienie może sprawić, że 5 marca sala wypełni się po brzegi:",
+            "Zapisz ten post, jeśli chcesz wesprzeć XXIV Koncert Kopernika:",
+            "24. edycja tradycji, która zamienia pasję uczniów w realną pomoc:",
+            "3 powody, dla których 5 marca warto być w Koperniku:",
+            "Krótko i konkretnie: jak działa cegiełka na Koncert Charytatywny Kopernika?",
+            "Dziękujemy za każde wsparcie — zobacz, co razem budujemy na 5 marca:",
+            "Muzyka i sztuka mają sens wtedy, gdy niosą dobro dalej. Poznaj nasz cel:"
+          ],
+          ctas: [
+            "Zapisz ten post i wyślij przynajmniej jednej osobie z Katowic lub okolic.",
+            "Udostępnij dalej — niech informacja o zbiórce dotrze jak najszerzej!",
+            "Napisz w komentarzu „WIDZIMY SIĘ 5 MARCA”, żeby podbić zasięg posta.",
+            "Sprawdź szczegóły wsparcia w opisie i dołóż swoją cegiełkę.",
+            "Wyślij ten materiał znajomym, z którymi planujesz przyjść na koncert."
+          ]
+        },
+
+        // --- FACEBOOK & RODZICE / ABSOLWENCI (100 pomysłów) ---
+        {
+          cat: "Facebook & Rodzice/Absolwenci",
+          count: 100,
+          plats: ["Facebook Post", "IG Karuzela", "IG Reels"],
+          slots: ["Pn 08:30", "Wt 17:15", "Śr 18:15", "Cz 07:45", "Pt 12:30", "Sob 14:00", "Nd 11:00"],
+          subjects: [
+            "zaproszenie dla rodziców, dziadków i rodzin występujących uczniów",
+            "zaproszenie dla absolwentów I LO im. Mikołaja Kopernika w Katowicach",
+            "oficjalną zapowiedź daty finału: 5 marca 2027 w Koperniku",
+            "przedstawienie programu wieczoru: orkiestra, taniec i sceny aktorskie",
+            "tygodniowe podsumowanie postępów na próbach dla lokalnej społeczności",
+            "informację organizacyjną o godzinie otwarcia drzwi i cegiełkach wstępu",
+            "podziękowanie dla sympatyków i partnerów wspierających koncert",
+            "wspomnienie klimatu poprzednich edycji Koncertu Charytatywnego Kopernika",
+            "zapowiedź konkretnego zespołu/sekcji występującej 5 marca",
+            "ostatnie przypomnienie przed finałem 5 marca"
+          ],
+          angles: [
+            "piszesz przejrzysty, kulturalny post z konkretną datą (5 marca), miejscem i celem",
+            "dołączasz wyraźne zdjęcie z próby lub krótkie nagranie z dobrym dźwiękiem",
+            "kierujesz komunikat bezpośrednio do absolwentów Kopernika — zachęcasz do spotkania po latach",
+            "podajesz praktyczne informacje dla rodziców i gości spoza szkoły",
+            "prosisz o udostępnienie posta na tablicach prywatnych i grupach lokalnych",
+            "łączysz dumę z pracy młodzieży z konkretnym zaproszeniem na widownię",
+            "publikujesz czytelną grafikę informacyjną z najważniejszymi danymi",
+            "opisujesz atmosferę prób i zaangażowanie kilkudziesięciu uczniów po lekcjach",
+            "przypominasz o możliwości wsparcia celu charytatywnego",
+            "budujesz wspólnotę międzypokoleniową wokół XXIV Koncertu Kopernika"
+          ],
+          hooks: [
+            "5 marca 2027 spotykamy się na XXIV Koncercie Charytatywnym Kopernika!",
+            "Drodzy Rodzice, Absolwenci i Przyjaciele Kopernika — zobaczcie, co szykujemy na 5 marca:",
+            "Orkiestra, taniec i aktorstwo na jednej scenie — zapraszamy na XXIV Koncert Kopernika:",
+            "Absolwenci Kopernika — 5 marca to idealna okazja, by znów spotkać się w szkolnych murach:",
+            "Podsumowanie tygodnia prób przed 5 marca — zobaczcie zaangażowanie naszych uczniów:",
+            "Wszystkie najważniejsze informacje dla gości XXIV Koncertu Charytatywnego Kopernika:",
+            "Już po raz 24. uczniowie Kopernika grają, tańczą i występują dla dobrego celu:",
+            "Zarezerwujcie wieczór 5 marca — przed nami wyjątkowy koncert pełen emocji i muzyki:",
+            "Zobaczcie, jak powstaje XXIV Koncert Charytatywny Kopernika od zaplecza:",
+            "Każda obecność i każda cegiełka mają znaczenie — zapraszamy 5 marca do Kopernika:"
+          ],
+          ctas: [
+            "Udostępnij ten post znajomym i rodzinie, aby zaprosić ich na 5 marca!",
+            "Napisz w komentarzu, z którego rocznika jesteś lub komu kibicujesz na scenie.",
+            "Zapisz datę 5 marca w kalendarzu i dołącz do wydarzenia.",
+            "Przekaż dalej — razem zapełnijmy salę w dobrym celu!",
+            "Zostaw reakcję i wspieraj uczniów Kopernika w przygotowaniach."
+          ]
+        }
+      ];
+
+      // Deterministyczne zbudowanie dokładnie 1000 unikalnych pomysłów (#0001 .. #1000)
+      const ALL_IDEAS = [];
+      (function build1000Ideas() {
+        let counter = 1;
+        IDEA_BLUEPRINTS.forEach((bp, bIdx) => {
+          for (let i = 0; i < bp.count; i++) {
+            const subj = bp.subjects[(i * 3 + bIdx) % bp.subjects.length];
+            const angle = bp.angles[(i * 5 + Math.floor(i / 7)) % bp.angles.length];
+            const hookTpl = bp.hooks[(i * 7 + Math.floor(i / 11)) % bp.hooks.length];
+            const cta = bp.ctas[(i * 2 + Math.floor(i / 5)) % bp.ctas.length];
+            const plat = bp.plats[(i + bIdx) % bp.plats.length];
+            const slot = bp.slots[(i * 3 + bIdx) % bp.slots.length];
+
+            const hook = hookTpl.replace("{SUBJ}", subj);
+            const idStr = String(counter).padStart(4, "0");
+
+            // Dodajemy unikalny kontekst wariantu, żeby każdy z 1000 był odrębny
+            const variantNum = (i % 10) + 1;
+            const paceHints = [
+              "Tempo dynamiczne (cięcia co 2 s), duże napisy w bezpiecznej strefie.",
+              "Otwarcie od najmocniejszego kadru bez zbędnego wstępu.",
+              "Zbliżenie na detal + przebitka na reakcję grupy.",
+              "Kontrast: cisza / spokój na starcie kontra pełna energia w 4. sekundzie.",
+              "Krótki tekst na ekranie budujący ciekawość do końca.",
+              "Naturalny dźwięk z sali prób na pierwszym planie.",
+              "Kadr zza kulis pokazujący autentyczne emocje ekipy.",
+              "Zakończenie z płynnym zapętleniem (loop) do pierwszego ujęcia.",
+              "Wyraźne przypomnienie daty finału: 5 marca w Koperniku.",
+              "Mocna puenta wizualna lub muzyczna w ostatnich 2 sekundach."
+            ];
+
+            const concept = `Ujęcie na ${subj}: ${angle}. (${paceHints[variantNum - 1]})`;
+
+            ALL_IDEAS.push({
+              id: idStr,
+              num: counter,
+              category: bp.cat,
+              platform: plat,
+              slot: slot,
+              hook: hook,
+              concept: concept,
+              cta: cta
+            });
+
+            counter++;
+          }
+        });
+      })();
+
+      /* =================================================================
+         5. GENERATOR GOTOWYCH POSTÓW (DLA WYBRANEGO POMYSŁU I LINE-UPU)
+         ================================================================= */
+      function buildReadyPostVariants(idea) {
+        const c = state.cfg;
+        const cover = `5 MARCA • ${idea.category.toUpperCase()}`;
+
+        const tiktokCaption = [
+          `${idea.hook}`,
+          ``,
+          `${idea.concept.replace(/\s*\([^)]*\)$/, "")}`,
+          `Finał: ${c.eventDate} | ${c.eventPlace}.`,
+          `Cel: ${c.eventGoal}.`,
+          `${idea.cta}`,
+          ``,
+          `#KoncertKopernika #KopernikKatowice #5Marca #Katowice #Charytatywnie #Proby #SzkolnyKoncert`
+        ].join("\n");
+
+        const igCaption = [
+          `${idea.hook}`,
+          ``,
+          `${idea.concept.replace(/\s*\([^)]*\)$/, "")}`,
+          ``,
+          `📅 Kiedy: ${c.eventDate}`,
+          `📍 Gdzie: ${c.eventPlace}`,
+          `💛 Cel: ${c.eventGoal}`,
+          `🎟️ Wsparcie: ${c.eventTicket}`,
+          ``,
+          `👉 ${idea.cta}`,
+          ``,
+          `#XXIVKoncertKopernika #KopernikKatowice #KoncertCharytatywny #Katowice #Kultura #5Marca`
+        ].join("\n");
+
+        const fbCaption = [
+          `${idea.hook}`,
+          ``,
+          `Przygotowania do wydarzenia ${c.eventName} nabierają tempa! ${idea.concept.replace(/\s*\([^)]*\)$/, "")}`,
+          ``,
+          `🔹 Data finału: ${c.eventDate}`,
+          `🔹 Miejsce: ${c.eventPlace}`,
+          `🔹 Cel charytatywny: ${c.eventGoal}`,
+          `🔹 Wejściówki / cegiełki: ${c.eventTicket} (${c.eventLink})`,
+          ``,
+          `${idea.cta}`,
+          `#KoncertKopernika #Katowice #Kopernik #WydarzenieCharytatywne #5Marca`
+        ].join("\n");
+
+        return { cover, tiktokCaption, igCaption, fbCaption };
+      }
+
+      let activeModalIdea = null;
+
+      function openPostModal(idea) {
+        activeModalIdea = idea;
+        const modal = document.getElementById("postModal");
+        const variants = buildReadyPostVariants(idea);
+
+        document.getElementById("modalMetaBadge").textContent = `#${idea.id} • ${idea.category} • Sugerowane: ${idea.slot} PL`;
+        document.getElementById("modalIdeaTitle").textContent = idea.hook;
+        document.getElementById("modalCoverBanner").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span><strong style="color:var(--lime);">Tekst na okładkę / 1. kadr:</strong> „${variants.cover}”</span>
+            <button type="button" class="btn btn-ghost" id="btnCopyCover">Kopiuj napis</button>
+          </div>
+        `;
+        document.getElementById("btnCopyCover").addEventListener("click", () => {
+          copyText(variants.cover, "Skopiowano tekst na okładkę");
+        });
+
+        const grid = document.getElementById("modalVariantsGrid");
+        const blocks = [
+          { title: "TikTok (krótki opis + tagi)", badge: "b-tt", text: variants.tiktokCaption },
+          { title: "Instagram (Reels / Karuzela)", badge: "b-ig", text: variants.igCaption },
+          { title: "Facebook (Rodzice / Absolwenci)", badge: "b-fb", text: variants.fbCaption }
+        ];
+
+        grid.innerHTML = blocks
+          .map(
+            (b, i) => `
+            <div class="out-card">
+              <div>
+                <div style="margin-bottom:8px;"><span class="badge ${b.badge}">${b.title}</span></div>
+                <pre class="out-pre">${escapeHtml(b.text)}</pre>
+              </div>
+              <button type="button" class="btn btn-lime" data-copy-var="${i}">Kopiuj ten opis</button>
+            </div>
+          `
+          )
+          .join("");
+
+        grid.querySelectorAll("[data-copy-var]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.copyVar, 10);
+            copyText(blocks[idx].text, `Skopiowano opis: ${blocks[idx].title}`);
+          });
+        });
+
+        document.getElementById("btnModalCopyAll").onclick = () => {
+          const full = blocks.map((b) => `=== ${b.title.toUpperCase()} ===\n${b.text}`).join("\n\n");
+          copyText(full, `Skopiowano 3 gotowe opisy dla #${idea.id}`);
+        };
+
+        document.getElementById("btnModalAddQueue").onclick = () => {
+          addToQueue({
+            title: `#${idea.id} ${idea.hook}`,
+            platform: idea.platform,
+            slot: idea.slot,
+            note: idea.cta
+          });
+          toast(`Dodano #${idea.id} do kolejki!`);
+        };
+
+        modal.classList.add("open");
+      }
+
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        document.getElementById("postModal").classList.remove("open");
+      });
+
+      document.getElementById("postModal").addEventListener("click", (e) => {
+        if (e.target.id === "postModal") {
+          document.getElementById("postModal").classList.remove("open");
+        }
+      });
+
+      /* =================================================================
+         6. CZAS POLSKI (CET/CEST) + ODLICZANIE DO 5 MARCA 2027
+         ================================================================= */
+      function getPolandNow() {
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat("pl-PL", {
+          timeZone: "Europe/Warsaw",
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          timeZoneName: "short"
+        });
+        const parts = {};
+        fmt.formatToParts(now).forEach((p) => { parts[p.type] = p.value; });
+
+        const mapDay = {
+          "pon.": "mon",
+          "wt.": "tue",
+          "śr.": "wed",
+          "czw.": "thu",
+          "pt.": "fri",
+          "sob.": "sat",
+          "niedz.": "sun"
+        };
+        const dayKey = mapDay[(parts.weekday || "").toLowerCase()] || "thu";
+        const hh = parseInt(parts.hour || "12", 10);
+        const mm = parseInt(parts.minute || "0", 10);
+
+        // Odliczanie do 5 marca 2027 18:00 CET
+        const target = new Date("2027-03-05T18:00:00+01:00");
+        const diffMs = target.getTime() - now.getTime();
+        const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+        return {
+          dayKey,
+          clockStr: `${parts.hour || "00"}:${parts.minute || "00"}:${parts.second || "00"}`,
+          hmStr: `${parts.hour || "00"}:${parts.minute || "00"}`,
+          dateStr: `${parts.day || ""} ${parts.month || ""} (${parts.timeZoneName || "CET"})`,
+          minsNow: hh * 60 + mm,
+          diffDays
+        };
+      }
+
+      function slotToMins(t) {
+        const m = String(t || "18:00").match(/(\d{1,2}):(\d{2})/);
+        return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 1080;
+      }
+
+      function pickIdeaForCategoryAndPlatform(cat, plat) {
+        const pool = ALL_IDEAS.filter((x) => {
+          const cMatch = !cat || x.category === cat;
+          const pMatch = !plat || x.platform === plat || (plat.startsWith("IG") && x.platform.startsWith("IG"));
+          return cMatch && pMatch;
+        });
+        const list = pool.length ? pool : ALL_IDEAS;
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      let nowBannerCacheKey = "";
+      let nowBannerCachedIdeas = {};
+
+      function updateTelemetryAndNowBanner(forceNewIdeas) {
+        const pl = getPolandNow();
+        document.getElementById("clockNow").textContent = pl.clockStr;
+        document.getElementById("clockDate").textContent = pl.dateStr;
+
+        const cdEl = document.getElementById("countdownDays");
+        const cdPhaseEl = document.getElementById("countdownPhase");
+        if (pl.diffDays > 0) {
+          cdEl.textContent = `${pl.diffDays} dni`;
+          cdPhaseEl.textContent =
+            pl.diffDays > 60
+              ? "Faza 1: Kulisy prób & sekcje"
+              : pl.diffDays > 21
+              ? "Faza 2: Line-up & cegiełki"
+              : "Faza 3: Ostatnia prosta!";
+        } else if (pl.diffDays === 0) {
+          cdEl.textContent = "DZIŚ FINAŁ!";
+          cdPhaseEl.textContent = "5 marca • Dzień koncertu";
+        } else {
+          cdEl.textContent = "Po finale";
+          cdPhaseEl.textContent = "Podziękowania i podsumowanie";
+        }
+
+        const dayObj = DAYS.find((d) => d.key === pl.dayKey) || DAYS[3];
+        const daySlots = SCHEDULE[pl.dayKey] || SCHEDULE.thu;
+        document.getElementById("nowDayTitle").textContent = `${dayObj.name} • ${pl.hmStr} PL`;
+        document.getElementById("nowDayHint").textContent = `(${dayObj.tag})`;
+
+        const cacheKey = `${pl.dayKey}-${Math.floor(pl.minsNow / 15)}`;
+        if (forceNewIdeas || cacheKey !== nowBannerCacheKey) {
+          nowBannerCacheKey = cacheKey;
+          nowBannerCachedIdeas = {};
+        }
+
+        const groups = [
+          { key: "TikTok", badge: "b-tt", match: (s) => s.plat === "TikTok" },
+          { key: "Instagram", badge: "b-ig", match: (s) => s.plat.startsWith("IG") },
+          { key: "Facebook", badge: "b-fb", match: (s) => s.plat.startsWith("Facebook") }
+        ];
+
+        const grid = document.getElementById("nowGrid");
+        grid.innerHTML = groups
+          .map((g) => {
+            const pSlots = daySlots.filter(g.match);
+            let slot = pSlots.find((s) => slotToMins(s.time) >= pl.minsNow - 15);
+            let status = "Najbliższe okno";
+            if (!slot && pSlots.length) {
+              slot = pSlots[0];
+              status = "Jutro rano";
+            } else if (slot && Math.abs(slotToMins(slot.time) - pl.minsNow) <= 20) {
+              status = "TERAZ (AKTYWNE OKNO)";
+            }
+
+            if (!nowBannerCachedIdeas[g.key]) {
+              nowBannerCachedIdeas[g.key] = pickIdeaForCategoryAndPlatform(slot.cat, slot.plat);
+            }
+            const idea = nowBannerCachedIdeas[g.key];
+
+            return `
+              <div class="now-card">
+                <div>
+                  <div class="now-card-top">
+                    <span class="badge ${g.badge}">${slot.plat}</span>
+                    <span class="now-time">${slot.time} PL</span>
+                  </div>
+                  <div style="font-family:var(--font-mono); font-size:10px; font-weight:800; color:var(--ok); margin-top:4px;">
+                    ${status} • ${slot.cat}
+                  </div>
+                  <div style="font-size:13px; font-weight:700; margin-top:4px;">${slot.what}</div>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:5px;">
+                    Pomysł <strong>#${idea.id}</strong>: „${escapeHtml(idea.hook)}”
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-lime" data-now-open="${idea.id}">Złóż post #${idea.id}</button>
+                  <button type="button" class="btn btn-ghost" data-now-reroll="${g.key}">🎲 Inny</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-now-open]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const found = ALL_IDEAS.find((x) => x.id === b.dataset.nowOpen);
+            if (found) openPostModal(found);
+          });
+        });
+
+        grid.querySelectorAll("[data-now-reroll]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const k = b.dataset.nowReroll;
+            delete nowBannerCachedIdeas[k];
+            updateTelemetryAndNowBanner(false);
+          });
+        });
+      }
+
+      /* =================================================================
+         7. NAWIGACJA ZAKŁADEK
+         ================================================================= */
+      function setTab(tab) {
+        state.activeTab = tab;
+        saveState();
+        document.querySelectorAll(".d-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        document.querySelectorAll(".m-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
+      }
+
+      document.querySelectorAll("[data-tab]").forEach((b) => {
+        b.addEventListener("click", () => setTab(b.dataset.tab));
+      });
+
+      document.getElementById("btnGoToday").addEventListener("click", () => {
+        const pl = getPolandNow();
+        state.selectedDay = pl.dayKey;
+        saveState();
+        renderWhenTab();
+        setTab("when");
+      });
+
+      /* =================================================================
+         8. RENDEROWANIE 1000 POMYSŁÓW (Z PAGINACJĄ I FILTRAMI)
+         ================================================================= */
+      function catBadgeClass(cat) {
+        if (cat === "Taniec") return "b-ig";
+        if (cat === "Aktorstwo") return "b-actor";
+        if (cat === "Orkiestra i Muzyka") return "b-gold";
+        if (cat === "Facebook & Rodzice/Absolwenci") return "b-fb";
+        if (cat === "Cel Charytatywny & Społeczność") return "b-ok";
+        return "b-tt";
+      }
+
+      function platBadgeClass(plat) {
+        if (plat === "TikTok") return "b-tt";
+        if (plat.startsWith("Facebook")) return "b-fb";
+        return "b-ig";
+      }
+
+      function getFilteredIdeas() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return ALL_IDEAS.filter((item) => {
+          const cOk = state.catFilter === "all" || item.category === state.catFilter;
+          const pOk = state.platFilter === "all" || item.platform === state.platFilter;
+          const qOk =
+            !q ||
+            item.id.includes(q) ||
+            ("#" + item.id).includes(q) ||
+            item.hook.toLowerCase().includes(q) ||
+            item.concept.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.platform.toLowerCase().includes(q) ||
+            item.slot.toLowerCase().includes(q);
+          return cOk && pOk && qOk;
+        });
+      }
+
+      function renderIdeas() {
+        const filtered = getFilteredIdeas();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
+        if (state.page > totalPages) state.page = totalPages;
+        if (state.page < 1) state.page = 1;
+
+        const startIdx = (state.page - 1) * state.perPage;
+        const slice = filtered.slice(startIdx, startIdx + state.perPage);
+
+        document.getElementById("ideasStatsLabel").textContent = `Wyniki: ${filtered.length} z 1000 pomysłów`;
+        document.getElementById("pageInfoLabel").textContent = `${state.page} / ${totalPages}`;
+        const jumpIn = document.getElementById("jumpPageInput");
+        if (jumpIn) {
+          jumpIn.max = String(totalPages);
+          jumpIn.value = String(state.page);
+        }
+
+        const grid = document.getElementById("ideasGrid");
+        if (!slice.length) {
+          grid.innerHTML = `<div class="box" style="grid-column:1/-1; text-align:center;"><p style="margin-bottom:10px;">Brak pomysłów dla tego filtra.</p><button type="button" class="btn btn-lime" id="emptyReset">Wyczyść filtry</button></div>`;
+          const er = document.getElementById("emptyReset");
+          if (er) er.addEventListener("click", resetIdeasFilter);
+          return;
+        }
+
+        grid.innerHTML = slice
+          .map((idea) => {
+            const isHi = state.highlightedIds.includes(idea.id);
+            return `
+              <article class="idea-box ${isHi ? "hi" : ""}" id="idea-${idea.id}">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span style="font-family:var(--font-mono); font-size:12px; font-weight:900; color:var(--text-dim);">#${idea.id}</span>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                      <span class="badge ${platBadgeClass(idea.platform)}">${idea.platform}</span>
+                      <span class="badge ${catBadgeClass(idea.category)}">${idea.category}</span>
+                    </div>
+                  </div>
+                  <h3 class="idea-hook-txt">„${escapeHtml(idea.hook)}”</h3>
+                  <p class="idea-desc-txt">${escapeHtml(idea.concept)}</p>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div style="font-family:var(--font-mono); font-size:11px; color:var(--gold);">
+                    ⏱️ Sugerowane okno: ${idea.slot} (CET/CEST)
+                  </div>
+                  <div class="idea-cta-box">
+                    <span style="display:block; font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase;">CTA</span>
+                    ${escapeHtml(idea.cta)}
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-top:6px; border-top:1px solid var(--border);">
+                    <button type="button" class="btn btn-ghost" data-hook-id="${idea.id}">Kopiuj Hook</button>
+                    <button type="button" class="btn btn-lime" data-build-id="${idea.id}">Złóż gotowy post</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-hook-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = ALL_IDEAS.find((x) => x.id === btn.dataset.hookId);
+            if (found) copyText(found.hook, `Skopiowano hook #${found.id}`);
+          });
+        });
+
+        grid.querySelectorAll("[data-build-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = ALL_IDEAS.find((x) => x.id === btn.dataset.buildId);
+            if (found) openPostModal(found);
+          });
+        });
+      }
+
+      function resetIdeasFilter() {
+        state.catFilter = "all";
+        state.platFilter = "all";
+        state.searchQuery = "";
+        state.page = 1;
+        state.highlightedIds = [];
+        document.getElementById("ideaSearchInput").value = "";
+        document.querySelectorAll("#catChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "all"));
+        document.querySelectorAll("#platChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.plat === "all"));
+        renderIdeas();
+      }
+
+      document.querySelectorAll("#catChips .chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.catFilter = chip.dataset.cat;
+          state.page = 1;
+          state.highlightedIds = [];
+          document.querySelectorAll("#catChips .chip").forEach((c) => c.classList.toggle("active", c === chip));
+          renderIdeas();
+        });
+      });
+
+      document.querySelectorAll("#platChips .chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.platFilter = chip.dataset.plat;
+          state.page = 1;
+          state.highlightedIds = [];
+          document.querySelectorAll("#platChips .chip").forEach((c) => c.classList.toggle("active", c === chip));
+          renderIdeas();
+        });
+      });
+
+      document.getElementById("ideaSearchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        state.page = 1;
+        state.highlightedIds = [];
+        renderIdeas();
+      });
+
+      document.getElementById("btnPrevPage").addEventListener("click", () => {
+        if (state.page > 1) {
+          state.page--;
+          renderIdeas();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("btnNextPage").addEventListener("click", () => {
+        const filtered = getFilteredIdeas();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
+        if (state.page < totalPages) {
+          state.page++;
+          renderIdeas();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("btnJumpPage").addEventListener("click", () => {
+        const val = parseInt(document.getElementById("jumpPageInput").value || "1", 10);
+        state.page = isNaN(val) ? 1 : val;
+        renderIdeas();
+      });
+
+      document.getElementById("btnResetIdeas").addEventListener("click", () => {
+        resetIdeasFilter();
+        toast("Zresetowano filtry");
+      });
+
+      document.getElementById("btnRandomIdea").addEventListener("click", () => {
+        const pool = getFilteredIdeas();
+        if (!pool.length) return;
+        const idx = Math.floor(Math.random() * pool.length);
+        const pick = pool[idx];
+        state.page = Math.floor(idx / state.perPage) + 1;
+        state.highlightedIds = [pick.id];
+        renderIdeas();
+        const el = document.getElementById("idea-" + pick.id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        toast(`Wylosowano #${pick.id} (${pick.category} • ${pick.platform})`);
+      });
+
+      document.getElementById("btnRandomDailyPack").addEventListener("click", () => {
+        const tt = pickIdeaForCategoryAndPlatform(null, "TikTok");
+        const ig = pickIdeaForCategoryAndPlatform(null, "IG Reels");
+        const fb = pickIdeaForCategoryAndPlatform(null, "Facebook Post");
+        const pack = [tt, ig, fb]
+          .map((x) => `#${x.id} [${x.platform} • ${x.category} • ${x.slot}]\nHOOK: ${x.hook}\nOPIS: ${x.concept}\nCTA: ${x.cta}`)
+          .join("\n\n---\n\n");
+        copyText(pack, "Skopiowano paczkę na dziś (TikTok + IG + FB)!");
+      });
+
+      /* =================================================================
+         9. ZAKŁADKA 2: KIEDY (PL) + ZŁOTA GODZINA
+         ================================================================= */
+      function renderWhenTab() {
+        const bar = document.getElementById("daysBar");
+        bar.innerHTML = DAYS.map(
+          (d) => `
+          <button type="button" class="day-btn ${d.key === state.selectedDay ? "active" : ""}" data-day="${d.key}">
+            <span>${d.short}</span>
+            <small>${d.tag}</small>
+          </button>
+        `
+        ).join("");
+
+        bar.querySelectorAll("[data-day]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.selectedDay = b.dataset.day;
+            saveState();
+            renderWhenTab();
+          });
+        });
+
+        const dayObj = DAYS.find((d) => d.key === state.selectedDay) || DAYS[3];
+        document.getElementById("dayInfoBanner").innerHTML = `<strong style="color:var(--text);">${dayObj.name} (${dayObj.tag}):</strong> ${dayObj.note}`;
+
+        const slots = SCHEDULE[dayObj.key] || [];
+        const container = document.getElementById("daySlotsContainer");
+        container.innerHTML = slots
+          .map(
+            (s, i) => `
+            <div class="slot-item">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-family:var(--font-mono); font-size:17px; font-weight:900; color:var(--gold);">${s.time} PL</span>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <span class="badge ${platBadgeClass(s.plat)}">${s.plat}</span>
+                    <span class="badge ${catBadgeClass(s.cat)}">${s.cat}</span>
+                  </div>
+                </div>
+                <div style="font-size:14px; font-weight:800; margin-top:6px;">Co wrzucić: ${s.what}</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Dlaczego ta godzina: ${s.why}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border);">
+                <button type="button" class="btn btn-lime" data-slot-roll="${i}">🎲 Wylosuj pomysł pod ten slot</button>
+                <button type="button" class="btn btn-ghost" data-slot-queue="${i}">+ Do kolejki</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        container.querySelectorAll("[data-slot-roll]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const s = slots[parseInt(b.dataset.slotRoll, 10)];
+            const idea = pickIdeaForCategoryAndPlatform(s.cat, s.plat);
+            openPostModal(idea);
+          });
+        });
+
+        container.querySelectorAll("[data-slot-queue]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const s = slots[parseInt(b.dataset.slotQueue, 10)];
+            addToQueue({
+              title: `${s.cat}: ${s.what}`,
+              platform: s.plat,
+              slot: `${dayObj.short} ${s.time}`,
+              note: s.why
+            });
+            toast(`Dodano slot ${dayObj.short} ${s.time} do kolejki`);
+          });
+        });
+
+        // Pełny widok tygodnia
+        const weekGrid = document.getElementById("fullWeekGrid");
+        weekGrid.innerHTML = DAYS.map((d) => {
+          const dSlots = SCHEDULE[d.key] || [];
+          return `
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--border);">
+                <strong>${d.name}</strong>
+                <span class="badge b-gold">${d.tag}</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:7px;">
+                ${dSlots
+                  .map(
+                    (s) => `
+                    <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r-sm); padding:7px 9px; font-size:12px;">
+                      <div style="display:flex; justify-content:space-between; gap:4px; margin-bottom:2px;">
+                        <strong style="font-family:var(--font-mono); color:var(--gold);">${s.time}</strong>
+                        <span class="badge ${platBadgeClass(s.plat)}">${s.plat}</span>
+                      </div>
+                      <div style="font-weight:700;">${s.cat}</div>
+                      <div style="color:var(--text-muted);">${s.what}</div>
+                    </div>
+                  `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("btnViewSingleDay").addEventListener("click", () => {
+        document.getElementById("singleDayWrapper").style.display = "block";
+        document.getElementById("allWeekWrapper").style.display = "none";
+      });
+
+      document.getElementById("btnViewAllWeek").addEventListener("click", () => {
+        document.getElementById("singleDayWrapper").style.display = "none";
+        document.getElementById("allWeekWrapper").style.display = "block";
+      });
+
+      document.getElementById("btnCopyFullWeek").addEventListener("click", () => {
+        const out = DAYS.map((d) => {
+          const lines = (SCHEDULE[d.key] || []).map((s) => `  • ${s.time} PL | ${s.plat} | ${s.cat}: ${s.what}`);
+          return `${d.name.toUpperCase()} (${d.tag})\n${lines.join("\n")}`;
+        }).join("\n\n");
+        copyText(out, "Skopiowano cały harmonogram Pn–Nd");
+      });
+
+      function updateGoldenHour() {
+        const val = document.getElementById("dutyTimeInput").value || "20:15";
+        const [h, m] = val.split(":").map((n) => parseInt(n, 10) || 0);
+        const dutyMins = h * 60 + m;
+        const pubMins = (dutyMins - 30 + 1440) % 1440;
+        const endMins = (dutyMins + 45) % 1440;
+        const fmt = (tot) => `${String(Math.floor(tot / 60)).padStart(2, "0")}:${String(tot % 60).padStart(2, "0")}`;
+        document.getElementById("goldenPublishOut").textContent = `${fmt(pubMins)} PL`;
+        document.getElementById("goldenWindowOut").textContent = `Dyżur aktywności w komentarzach i DM: ${val} – ${fmt(endMins)}.`;
+      }
+
+      document.getElementById("dutyTimeInput").addEventListener("input", updateGoldenHour);
+
+      /* =================================================================
+         10. ZAKŁADKA 3: GENERATOR POSTÓW & ZAPOWIEDZI LINE-UPU
+         ================================================================= */
+      function initConfigInputs() {
+        document.getElementById("inEventName").value = state.cfg.eventName;
+        document.getElementById("inEventDate").value = state.cfg.eventDate;
+        document.getElementById("inEventPlace").value = state.cfg.eventPlace;
+        document.getElementById("inEventGoal").value = state.cfg.eventGoal;
+        document.getElementById("inEventTicket").value = state.cfg.eventTicket;
+        document.getElementById("inEventLink").value = state.cfg.eventLink;
+      }
+
+      document.getElementById("btnSaveCfg").addEventListener("click", () => {
+        state.cfg.eventName = document.getElementById("inEventName").value.trim() || DEFAULT_CFG.eventName;
+        state.cfg.eventDate = document.getElementById("inEventDate").value.trim() || DEFAULT_CFG.eventDate;
+        state.cfg.eventPlace = document.getElementById("inEventPlace").value.trim() || DEFAULT_CFG.eventPlace;
+        state.cfg.eventGoal = document.getElementById("inEventGoal").value.trim() || DEFAULT_CFG.eventGoal;
+        state.cfg.eventTicket = document.getElementById("inEventTicket").value.trim() || DEFAULT_CFG.eventTicket;
+        state.cfg.eventLink = document.getElementById("inEventLink").value.trim() || DEFAULT_CFG.eventLink;
+        saveState();
+        generateLineupPosts();
+        toast("Zapisano dane koncertu!");
+      });
+
+      function generateLineupPosts() {
+        const name = document.getElementById("luName").value.trim() || "Zespół sceniczny Kopernika";
+        const type = document.getElementById("luType").value;
+        const fact = document.getElementById("luFact").value.trim() || "ćwiczy po lekcjach na próbach przed finałem";
+        const c = state.cfg;
+
+        const graphicText = `LINE-UP 5 MARCA:\n${name.toUpperCase()} (${type.toUpperCase()})`;
+
+        const ttText = [
+          `Poznajcie ekipę, która rozgrzeje scenę 5 marca: ${name}! 🔥`,
+          `Ciekawostka z próby: ${fact}.`,
+          `Widzimy się: ${c.eventDate} | ${c.eventPlace}.`,
+          `Oznacz w komentarzu kogoś z tej ekipy! 👇`,
+          `#KoncertKopernika #KopernikKatowice #5Marca #LineUp #Katowice`
+        ].join("\n");
+
+        const igText = [
+          `[TEKST NA GRAFIKĘ]: ${graphicText}`,
+          `---`,
+          `Przedstawiamy kolejną część programu ${c.eventName}: ${name} (${type})!`,
+          `Za kulisami dowiedzieliśmy się, że ${fact} — dlatego ten punkt programu zdecydowanie warto zobaczyć na żywo.`,
+          ``,
+          `📅 ${c.eventDate}`,
+          `📍 ${c.eventPlace}`,
+          `💛 Cel: ${c.eventGoal}`,
+          `🎟️ ${c.eventTicket}`,
+          ``,
+          `Zapisz post i wyślij znajomym, z którymi widzisz się na sali!`,
+          `#XXIVKoncertKopernika #KopernikKatowice #5Marca #Katowice`
+        ].join("\n");
+
+        const fbText = [
+          `Kto wystąpi podczas ${c.eventName}? Przedstawiamy: ${name}!`,
+          ``,
+          `W kategorii „${type}” zobaczycie zespół, który ${fact}. Takie zaangażowanie uczniów po lekcjach pokazuje, ile serca wkładają w przygotowania do finału.`,
+          ``,
+          `📅 Data: ${c.eventDate}`,
+          `📍 Miejsce: ${c.eventPlace}`,
+          `💛 Cel zbiórki: ${c.eventGoal}`,
+          `🎟️ Informacje o cegiełkach: ${c.eventTicket}`,
+          ``,
+          `Udostępnijcie dalej, aby wesprzeć występujących i zaprosić bliskich!`
+        ].join("\n");
+
+        const cards = [
+          { title: "TikTok (rolka z próby)", badge: "b-tt", text: ttText },
+          { title: "Instagram (post / karuzela)", badge: "b-ig", text: igText },
+          { title: "Facebook (rodzice & społeczność)", badge: "b-fb", text: fbText }
+        ];
+
+        const out = document.getElementById("lineupOutputs");
+        out.innerHTML = cards
+          .map(
+            (card, idx) => `
+            <div class="out-card">
+              <div>
+                <div style="margin-bottom:8px;"><span class="badge ${card.badge}">${card.title}</span></div>
+                <pre class="out-pre">${escapeHtml(card.text)}</pre>
+              </div>
+              <button type="button" class="btn btn-lime" data-lu-copy="${idx}">Kopiuj tekst</button>
+            </div>
+          `
+          )
+          .join("");
+
+        out.querySelectorAll("[data-lu-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.dataset.luCopy, 10);
+            copyText(cards[i].text, `Skopiowano zapowiedź (${cards[i].title})`);
+          });
+        });
+      }
+
+      document.getElementById("btnGenLineup").addEventListener("click", () => {
+        generateLineupPosts();
+        toast("Wygenerowano zapowiedź Line-upu!");
+      });
+
+      /* =================================================================
+         11. ZAKŁADKA 4: OŚ KAMPANII DO 5 MARCA
+         ================================================================= */
+      const ROADMAP_PHASES = [
+        {
+          id: "p1",
+          badge: "Grudzień",
+          title: "Faza 1: Rozgrzewka i kulisy pierwszych prób",
+          mix: "60% Kulisy & Próby • 25% Orkiestra/Taniec/Aktorstwo • 15% Cel",
+          tasks: [
+            "Ogłosić oficjalną datę XXIV Koncertu Charytatywnego Kopernika: 5 marca.",
+            "Zacząć publikować regularne krótkie ujęcia z prób orkiestry, tańca i aktorstwa (bez zdradzania wszystkiego).",
+            "Ustalić stały rytm 4–5 wrzutek tygodniowo w oknach 12:20, 17:45 i 19:45 PL.",
+            "Zebrać bazę ujęć pionowych (9:16) z każdej sekcji podczas prób w szkole."
+          ]
+        },
+        {
+          id: "p2",
+          badge: "Styczeń",
+          title: "Faza 2: Przedstawienie sekcji i celu charytatywnego",
+          mix: "40% Prezentacje sekcji • 35% Cel i zbiórka • 25% Hooki z prób",
+          tasks: [
+            "Opublikować serię postów przedstawiających sekcje orkiestry, grupy taneczne i obsadę aktorską.",
+            "Wyjaśnić w przejrzystej karuzeli na IG i poście na FB, komu i jak pomaga tegoroczna edycja.",
+            "Uruchomić cykl ankiet i quizów muzyczno-scenicznych na IG Stories 2–3 razy w tygodniu.",
+            "Dotrzeć z komunikacją do absolwentów Kopernika na Facebooku."
+          ]
+        },
+        {
+          id: "p3",
+          badge: "Luty (T-28 do T-14)",
+          title: "Faza 3: Cegiełki, Line-up i budowanie napięcia",
+          mix: "40% Wejściówki/Cegiełki • 40% Najmocniejsze fragmenty prób • 20% FB",
+          tasks: [
+            "Opublikować instrukcję zdobycia cegiełek/wejściówek i przypiąć ją na górze profilu IG oraz FB.",
+            "Wrzucać najmocniejsze 12–15 sekundowe fragmenty muzyczne i taneczne pod udostępnienia.",
+            "Zrobić serię „3 powody, dla których warto być 5 marca” na TikToku i Reels.",
+            "Włączyć dyżury w Złotej Godzinie (-30 min przed wolnym czasem ekipy)."
+          ]
+        },
+        {
+          id: "p4",
+          badge: "Ostatnie 14 dni → 5 Marca",
+          title: "Faza 4: Odliczanie T-14, T-7, Dzień Koncertu i Finał",
+          mix: "50% Pilność & Konkret • 30% Backstage na żywo • 20% Podziękowania",
+          tasks: [
+            "T-7 dni: Karuzela „Wszystko, co musisz wiedzieć przed 5 marca” (godzina drzwi, miejsce, cegiełki).",
+            "T-3 dni: Codzienne odliczanie na Stories + krótkie ujęcia z prób generalnych na scenie.",
+            "5 MARCA (Dzień Koncertu): Rano przypomnienie o starcie, po południu kulisy montażu, wieczorem relacja na żywo.",
+            "Po koncercie (6–8 marca): Podziękowania dla widzów, wykonawców i podsumowanie efektów zbiórki."
+          ]
+        }
+      ];
+
+      function renderRoadmap() {
+        const container = document.getElementById("roadmapContainer");
+        container.innerHTML = ROADMAP_PHASES.map(
+          (ph) => `
+          <div class="phase-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="badge b-gold">${ph.badge}</span>
+              <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">${ph.mix}</span>
+            </div>
+            <h3 style="font-size:15px; font-weight:900; margin-bottom:10px;">${ph.title}</h3>
+            <div>
+              ${ph.tasks
+                .map((t, idx) => {
+                  const k = `${ph.id}_${idx}`;
+                  const done = !!state.roadmapDone[k];
+                  return `
+                    <button type="button" class="check-row ${done ? "done" : ""}" data-rm="${k}">
+                      <strong style="color:${done ? "var(--ok)" : "var(--lime)"}; font-family:var(--font-mono);">${done ? "[✓]" : "[ ]"}</strong>
+                      <span>${escapeHtml(t)}</span>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+        ).join("");
+
+        container.querySelectorAll("[data-rm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.rm;
+            state.roadmapDone[k] = !state.roadmapDone[k];
+            saveState();
+            renderRoadmap();
+          });
+        });
+      }
+
+      document.getElementById("btnResetRoadmap").addEventListener("click", () => {
+        state.roadmapDone = {};
+        saveState();
+        renderRoadmap();
+        toast("Zresetowano checklistę kampanii");
+      });
+
+      /* =================================================================
+         12. ZAKŁADKA 5: STORIES & TRYB AWARYJNY (1 ZDJĘCIE W 3 MINUTY)
+         ================================================================= */
+      const STORY_SEQUENCES = [
+        {
+          title: "Sekwencja 1: Zgadnij utwór orkiestry (3 kafelki)",
+          slides: [
+            "Kafelek 1 (Wideo 4s): Zbliżenie na instrumenty na próbie + naklejka Ankieta: „Poznajesz ten motyw z pierwszych 3 nut? TAK / NIE”.",
+            "Kafelek 2 (Zdjęcie nut): Podpowiedź tekstowa: „Ten kawałek usłyszycie 5 marca w pełnym składzie orkiestry”.",
+            "Kafelek 3 (Link / Odesłanie): „Chcesz posłuchać na żywo? Zobacz szczegóły wejściówek i zbiórki w przypiętym poście!”."
+          ]
+        },
+        {
+          title: "Sekwencja 2: Kulisy tańca i aktorstwa (4 kafelki)",
+          slides: [
+            "Kafelek 1 (Zdjęcie z sali): „16:30 po lekcjach, a w Koperniku pełne obroty. Kto zgadnie, która sekcja ma teraz próbę?”.",
+            "Kafelek 2 (Krótki klip 5s): Fragment układu tanecznego lub sceny aktorskiej + Suwak emoji 🔥.",
+            "Kafelek 3 (Pytanie otwarte): „Jaki klimat najbardziej lubicie na Koncercie Kopernika?”.",
+            "Kafelek 4 (Reminder): Naklejka odliczania do 5 marca 18:00."
+          ]
+        },
+        {
+          title: "Sekwencja 3: Cel charytatywny & cegiełki (3 kafelki)",
+          slides: [
+            "Kafelek 1 (Zdjęcie ekipy): „XXIV Koncert Charytatywny Kopernika to nie tylko scena — to konkretny cel”.",
+            "Kafelek 2 (Prosta grafika): „1 cegiełka = realne wsparcie. Zobacz w naszym najnowszym poście, jak dołączyć”.",
+            "Kafelek 3 (CTA): „Wyślij to Story znajomemu, z którym widzisz się 5 marca!”."
+          ]
+        },
+        {
+          title: "Sekwencja 4: Wpadka z próby → Powaga (3 kafelki)",
+          slides: [
+            "Kafelek 1 (Wideo 3s): Moment wybuchu śmiechu na próbie aktorskiej lub pomyłki w układzie.",
+            "Kafelek 2 (Wideo 5s): Drugie podejście — pełne skupienie i czysta energia.",
+            "Kafelek 3 (Tekst): „Na próbach bywa różnie, ale 5 marca będzie ogień. Zapisz datę!”."
+          ]
+        }
+      ];
+
+      const EMERGENCY_PHOTOS = [
+        { title: "1. Zdjęcie instrumentu / pulpitu z nutami", text: "Cisza na pulpicie tylko na chwilę. Próby orkiestry do XXIV Koncertu Charytatywnego Kopernika trwają. Widzimy się 5 marca!" },
+        { title: "2. Zdjęcie butów tanecznych na podłodze sali", text: "Kolejne godziny na sali tanecznej za nami. Wszystko po to, żeby 5 marca energia ze sceny poniosła całą salę." },
+        { title: "3. Zdjęcie zakreślonego scenariusza", text: "Kolejne strony scenariusza dopracowane. Ekipa aktorska szykuje sceny, które połączą muzykę i emocje już 5 marca." },
+        { title: "4. Zdjęcie pustej sali przed próbą", text: "Jeszcze pusto i cicho, ale za chwilę wchodzą próby do Koncertu Kopernika. Zapiszcie datę: 5 marca!" },
+        { title: "5. Zdjęcie zza kulis / kable i mikrofony", text: "Za każdym występem stoi sztab ludzi działających po lekcjach. Odliczamy dni do 5 marca!" },
+        { title: "6. Zdjęcie całej ekipy po próbie", text: "Zmęczeni po lekcjach, ale z jednym wspólnym celem. XXIV Koncert Charytatywny Kopernika — 5 marca w Katowicach!" }
+      ];
+
+      function renderStoriesAndEmergency() {
+        const sGrid = document.getElementById("storiesSeqGrid");
+        sGrid.innerHTML = STORY_SEQUENCES.map(
+          (seq, idx) => `
+          <div class="slot-item">
+            <div>
+              <span class="badge b-ig" style="margin-bottom:6px;">IG / FB Stories</span>
+              <h3 style="font-size:15px; font-weight:800; margin-bottom:8px;">${seq.title}</h3>
+              <ul style="padding-left:16px; font-size:13px; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
+                ${seq.slides.map((sl) => `<li>${escapeHtml(sl)}</li>`).join("")}
+              </ul>
+            </div>
+            <button type="button" class="btn btn-lime" data-seq-copy="${idx}">Kopiuj całą sekwencję</button>
+          </div>
+        `
+        ).join("");
+
+        sGrid.querySelectorAll("[data-seq-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const seq = STORY_SEQUENCES[parseInt(btn.dataset.seqCopy, 10)];
+            copyText(`${seq.title}\n\n${seq.slides.join("\n")}`, "Skopiowano sekwencję Stories");
+          });
+        });
+
+        const eGrid = document.getElementById("emergencyGrid");
+        eGrid.innerHTML = EMERGENCY_PHOTOS.map(
+          (em, idx) => `
+          <div class="idea-box">
+            <div>
+              <span class="badge b-gold">Gotowe w 3 min</span>
+              <h3 class="idea-hook-txt">${em.title}</h3>
+              <p class="idea-desc-txt" style="color:var(--text);">„${em.text}”</p>
+            </div>
+            <button type="button" class="btn btn-lime" data-em-copy="${idx}">Kopiuj opis pod zdjęcie</button>
+          </div>
+        `
+        ).join("");
+
+        eGrid.querySelectorAll("[data-em-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const em = EMERGENCY_PHOTOS[parseInt(btn.dataset.emCopy, 10)];
+            copyText(`${em.text}\n\n#KoncertKopernika #KopernikKatowice #5Marca #Katowice`, "Skopiowano opis awaryjny!");
+          });
+        });
+      }
+
+      /* =================================================================
+         13. ZAKŁADKA 6: KOLEJKA & NOTATNIK ROBOCZY
+         ================================================================= */
+      function addToQueue(item) {
+        state.queue.unshift({
+          id: "q_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          title: item.title || "Wrzutka",
+          platform: item.platform || "TikTok",
+          slot: item.slot || "Cz 19:45",
+          note: item.note || "",
+          done: false
+        });
+        saveState();
+        renderQueue();
+      }
+
+      function renderQueue() {
+        const countEl = document.getElementById("queueCountDesktop");
+        if (countEl) countEl.textContent = String(state.queue.length);
+
+        const list = document.getElementById("queueListContainer");
+        if (!state.queue.length) {
+          list.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted); border:1px dashed var(--border-hi); border-radius:var(--r-lg);">Kolejka jest pusta. Dodaj dowolny pomysł z zakładki „1000 Pomysłów” lub wpisz własny temat powyżej.</div>`;
+          return;
+        }
+
+        list.innerHTML = state.queue
+          .map(
+            (q) => `
+            <div style="background:var(--bg); border:1px solid ${q.done ? "var(--ok)" : "var(--border-hi)"}; border-radius:var(--r-lg); padding:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; opacity:${q.done ? "0.65" : "1"};">
+              <div style="flex:1; min-width:220px;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                  <span style="font-family:var(--font-mono); font-size:12px; font-weight:900; color:var(--gold);">${escapeHtml(q.slot)} PL</span>
+                  <span class="badge ${platBadgeClass(q.platform)}">${escapeHtml(q.platform)}</span>
+                  ${q.done ? '<span class="badge b-ok">OPUBLIKOWANO</span>' : ""}
+                </div>
+                <div style="font-weight:800; font-size:14px; text-decoration:${q.done ? "line-through" : "none"};">${escapeHtml(q.title)}</div>
+                ${q.note ? `<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(q.note)}</div>` : ""}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost" data-q-toggle="${q.id}">${q.done ? "Cofnij" : "✓ Opublikowane"}</button>
+                <button type="button" class="btn btn-lime" data-q-copy="${q.id}">Kopiuj</button>
+                <button type="button" class="btn btn-ghost" data-q-del="${q.id}">Usuń</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        list.querySelectorAll("[data-q-toggle]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const it = state.queue.find((x) => x.id === b.dataset.qToggle);
+            if (it) {
+              it.done = !it.done;
+              saveState();
+              renderQueue();
+            }
+          });
+        });
+
+        list.querySelectorAll("[data-q-copy]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const it = state.queue.find((x) => x.id === b.dataset.qCopy);
+            if (it) copyText(`[${it.slot} PL • ${it.platform}] ${it.title}\n${it.note}`, "Skopiowano pozycję z kolejki");
+          });
+        });
+
+        list.querySelectorAll("[data-q-del]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.queue = state.queue.filter((x) => x.id !== b.dataset.qDel);
+            saveState();
+            renderQueue();
+          });
+        });
+      }
+
+      document.getElementById("btnAddCustomQueue").addEventListener("click", () => {
+        const title = document.getElementById("qCustomTitle").value.trim();
+        if (!title) {
+          toast("Wpisz temat wrzutki");
+          return;
+        }
+        addToQueue({
+          title,
+          platform: document.getElementById("qCustomPlat").value,
+          slot: document.getElementById("qCustomSlot").value.trim() || "Cz 19:45",
+          note: ""
+        });
+        document.getElementById("qCustomTitle").value = "";
+        toast("Dodano do kolejki!");
+      });
+
+      document.getElementById("btnExportQueue").addEventListener("click", () => {
+        if (!state.queue.length) {
+          toast("Kolejka jest pusta");
+          return;
+        }
+        const txt = state.queue
+          .map((q) => `${q.done ? "[✓]" : "[ ]"} ${q.slot} PL | ${q.platform} | ${q.title}${q.note ? " — " + q.note : ""}`)
+          .join("\n");
+        copyText(txt, "Skopiowano całą kolejkę publikacji!");
+      });
+
+      document.getElementById("btnClearQueue").addEventListener("click", () => {
+        state.queue = [];
+        saveState();
+        renderQueue();
+        toast("Wyczyszczono kolejkę");
+      });
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* =================================================================
+         14. INICJALIZACJA APLIKACJI
+         ================================================================= */
+      initConfigInputs();
+      generateLineupPosts();
+      renderIdeas();
+      renderWhenTab();
+      updateGoldenHour();
+      renderRoadmap();
+      renderStoriesAndEmergency();
+      renderQueue();
+      setTab(state.activeTab);
+      updateTelemetryAndNowBanner(true);
+      setInterval(() => updateTelemetryAndNowBanner(false), 1000);
+    })();
+  </script>
+</body>
+</html>
